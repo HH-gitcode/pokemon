@@ -36,6 +36,8 @@
 #include "party_menu.h"
 #include "pokeblock.h"
 #include "pokedex.h"
+#include "constants/pokedex.h"
+#include "constants/form_change_types.h"
 #include "pokemon.h"
 #include "pokemon_storage_system.h"
 #include "pokemon_summary_screen.h"
@@ -5765,4 +5767,92 @@ bool8 CheckAddCoins(void)
         return FALSE;
     else
         return TRUE;
+}
+
+u16 PrepareMissingDexEncounter(void)
+{
+    static const u16 lastDexNumber[] = {
+        NATIONAL_DEX_MEW, NATIONAL_DEX_CELEBI, NATIONAL_DEX_DEOXYS,
+        NATIONAL_DEX_ARCEUS, NATIONAL_DEX_GENESECT, NATIONAL_DEX_VOLCANION,
+        NATIONAL_DEX_MELMETAL, NATIONAL_DEX_ENAMORUS, NATIONAL_DEX_PECHARUNT,
+    };
+    u16 region = gSpecialVar_0x8005;
+    if (region >= ARRAY_COUNT(lastDexNumber))
+        return SPECIES_NONE;
+
+    u16 first = region == 0 ? 1 : lastDexNumber[region - 1] + 1;
+    for (u16 number = first; number <= lastDexNumber[region]; number++)
+    {
+        if (!GetSetPokedexFlag(number, FLAG_GET_CAUGHT))
+        {
+            return NationalPokedexNumToSpecies(number);
+        }
+    }
+    return SPECIES_NONE;
+}
+
+u16 GiveHoennGmaxFactor(void)
+{
+    if (gSpecialVar_0x8004 >= CalculatePlayerPartyCount())
+        return FALSE;
+    struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][gSpecialVar_0x8004];
+    if (GetMonData(mon, MON_DATA_IS_EGG)
+        || GetMonData(mon, MON_DATA_HELD_ITEM) != ITEM_MAX_MUSHROOMS
+        || GetMonData(mon, MON_DATA_GIGANTAMAX_FACTOR))
+        return FALSE;
+    const struct FormChange *form = GetSpeciesFormChanges(GetMonData(mon, MON_DATA_SPECIES));
+    for (; form && form->method != FORM_CHANGE_TERMINATOR; form++)
+    {
+        if (form->method == FORM_CHANGE_BATTLE_GIGANTAMAX)
+        {
+            u32 enabled = TRUE;
+            SetMonData(mon, MON_DATA_GIGANTAMAX_FACTOR, &enabled);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+u16 ApplyHoennTeraShard(void)
+{
+    static const struct { u16 item; u8 type; } shards[] = {
+        { ITEM_BUG_TERA_SHARD, TYPE_BUG },
+        { ITEM_DARK_TERA_SHARD, TYPE_DARK },
+        { ITEM_DRAGON_TERA_SHARD, TYPE_DRAGON },
+        { ITEM_ELECTRIC_TERA_SHARD, TYPE_ELECTRIC },
+        { ITEM_FAIRY_TERA_SHARD, TYPE_FAIRY },
+        { ITEM_FIGHTING_TERA_SHARD, TYPE_FIGHTING },
+        { ITEM_FIRE_TERA_SHARD, TYPE_FIRE },
+        { ITEM_FLYING_TERA_SHARD, TYPE_FLYING },
+        { ITEM_GHOST_TERA_SHARD, TYPE_GHOST },
+        { ITEM_GRASS_TERA_SHARD, TYPE_GRASS },
+        { ITEM_GROUND_TERA_SHARD, TYPE_GROUND },
+        { ITEM_ICE_TERA_SHARD, TYPE_ICE },
+        { ITEM_NORMAL_TERA_SHARD, TYPE_NORMAL },
+        { ITEM_POISON_TERA_SHARD, TYPE_POISON },
+        { ITEM_PSYCHIC_TERA_SHARD, TYPE_PSYCHIC },
+        { ITEM_ROCK_TERA_SHARD, TYPE_ROCK },
+        { ITEM_STEEL_TERA_SHARD, TYPE_STEEL },
+        { ITEM_WATER_TERA_SHARD, TYPE_WATER },
+        { ITEM_STELLAR_TERA_SHARD, TYPE_STELLAR },
+
+    };
+    if (gSpecialVar_0x8004 >= CalculatePlayerPartyCount())
+        return FALSE;
+    struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][gSpecialVar_0x8004];
+    enum Species species = GetMonData(mon, MON_DATA_SPECIES);
+    if (GetMonData(mon, MON_DATA_IS_EGG) || gSpeciesInfo[species].forceTeraType)
+        return FALSE;
+    u16 held = GetMonData(mon, MON_DATA_HELD_ITEM);
+    for (u32 i = 0; i < ARRAY_COUNT(shards); ++i)
+    {
+        if (held == shards[i].item)
+        {
+            u16 empty = ITEM_NONE;
+            SetMonData(mon, MON_DATA_TERA_TYPE, &shards[i].type);
+            SetMonData(mon, MON_DATA_HELD_ITEM, &empty);
+            return TRUE;
+        }
+    }
+    return FALSE;
 }

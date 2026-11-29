@@ -33,6 +33,7 @@ FortreeCity_Gym_EventScript_WinonaDefeated::
 	msgbox FortreeCity_Gym_Text_ExplainFeatherBadgeTakeThis, MSGBOX_DEFAULT
 	setflag FLAG_DEFEATED_FORTREE_GYM
 	setflag FLAG_BADGE06_GET
+	call Badge6Reward
 	setvar VAR_0x8008, 6
 	call Common_EventScript_SetGymTrainers
 	call FortreeCity_Gym_EventScript_GiveAerialAce
@@ -232,3 +233,6 @@ FortreeCity_Gym_Text_WinonaPostRematch:
 
 FortreeCity_Gym_Text_WinonaRematchNeedTwoMons:
     .string "娜琪：我们人类永远无法逃离\n地心引力的束缚，\p但通过不断地完善自我，\n我们能拥有展翅高飞的力量！\p身为现任冠军，\n你已经拥有训练家中最顶尖的实力。\p拜托你，请允许我见识一下\n你那登峰造极的实力吧！\p哎，不……\n你只带了1只宝可梦吗？\p至少带2只宝可梦\n再回来吧。$"
+
+Badge6GimmickText:
+	.string "这只钢铠鸦可以超极巨化！$"

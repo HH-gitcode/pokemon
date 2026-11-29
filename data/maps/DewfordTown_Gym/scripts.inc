@@ -149,6 +149,7 @@ DewfordTown_Gym_EventScript_BrawlyDefeated::
 	msgbox DewfordTown_Gym_Text_KnuckleBadgeInfoTakeThis, MSGBOX_DEFAULT
 	setflag FLAG_DEFEATED_DEWFORD_GYM
 	setflag FLAG_BADGE02_GET
+	call Badge2Reward
 	addvar VAR_PETALBURG_GYM_STATE, 1
 	call_if_eq VAR_PETALBURG_GYM_STATE, 6, Common_EventScript_ReadyPetalburgGymForBattle
 	setvar VAR_0x8008, 2
@@ -380,3 +381,6 @@ DewfordTown_Gym_Text_BrawlyPostRematch:
 
 DewfordTown_Gym_Text_BrawlyRematchNeedTwoMons:
     .string "藤树：海浪终会回到海滨。\p像你这样有天赋的巨浪………\n我知道你会回来！\p哦？你只有1只可以\n对战的宝可梦。\p但我希望你至少\n带2只宝可梦来。$"
+
+Badge2GimmickText:
+	.string "让路卡利欧携带进化石，\n在选择招式时发动超级进化！$"

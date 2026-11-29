@@ -269,6 +269,7 @@ LittlerootTown_ProfessorBirchsLab_Movement_PlayerEnterLabForJohtoStarter:
 LittlerootTown_ProfessorBirchsLab_EventScript_Aide::
 	lock
 	faceplayer
+	goto_if_set FLAG_SYS_GAME_CLEAR, NationalDexResearch
 	goto_if_ge VAR_BIRCH_LAB_STATE, 3, LittlerootTown_ProfessorBirchsLab_EventScript_AideReceivedStarter
 	goto_if_set FLAG_BIRCH_AIDE_MET, LittlerootTown_ProfessorBirchsLab_EventScript_AideAlreadyMet
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchAwayOnFieldwork, MSGBOX_DEFAULT
@@ -637,6 +638,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BrendanTakeBreakFromFieldwork::
 	return
 
 LittlerootTown_ProfessorBirchsLab_EventScript_PC::
+	goto_if_set FLAG_BADGE02_GET, HoennBattleSupplies
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_PCUsedForResearch, MSGBOX_SIGN
 	end
 
@@ -808,3 +810,30 @@ LittlerootTown_ProfessorBirchsLab_Text_BrendanHaveYouGoneToBattleFrontier:
 
 LittlerootTown_ProfessorBirchsLab_Text_ScottAboardSSTidalCall:
     .string "…… …… ……\n…… …… ……哔！\p亚希达：嗨，{PLAYER}！\n是我，亚希达，\p我现在在破浪号上呢。\n在海上的感觉真是不错！\p对了……\p有个地方想邀请\n你能去看看。\p感兴趣的话，就去凯那市或\n水静市的码头去乘船吧。\p见面之后再跟你详细说，\n我等你！\p…… …… ……\n…… …… ……咔哒！$"
+
+NationalDexResearch:
+	msgbox NationalDexRegionText, MSGBOX_DEFAULT
+	multichoicegrid 0, 0, MULTI_DEX_RESEARCH_REGION, 3, FALSE
+	goto_if_eq VAR_RESULT, MULTI_B_PRESSED, NationalDexExit
+	copyvar VAR_0x8005, VAR_RESULT
+	specialvar VAR_0x8004, PrepareMissingDexEncounter
+	goto_if_eq VAR_0x8004, SPECIES_NONE, NationalDexDone
+	bufferspeciesname STR_VAR_1, VAR_0x8004
+	msgbox NationalDexOfferText, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, NationalDexExit
+	closemessage
+	setwildbattle VAR_0x8004, 50
+	dowildbattle
+NationalDexExit:
+	release
+	end
+NationalDexDone:
+	msgbox NationalDexDoneText, MSGBOX_DEFAULT
+	release
+	end
+NationalDexOfferText:
+	.string "全国图鉴调查发现了{STR_VAR_1}！\n要尝试捕捉吗？$"
+NationalDexRegionText:
+	.string "选一个想调查的地区吧。\n我会找你图鉴里还缺的宝可梦。$"
+NationalDexDoneText:
+	.string "这个地区的图鉴已经收集齐了！$"

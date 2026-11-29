@@ -4127,7 +4127,8 @@ static void HandleTurnActionSelectionState(void)
                                 gProtectStructs[battler].laggingTail = TRUE;
 
                             // Check to see if any gimmicks need to be prepared.
-                            if (gBattleResources->bufferB[battler][2] & RET_GIMMICK)
+                            if ((gBattleResources->bufferB[battler][2] & RET_GIMMICK)
+                                && !HasTrainerUsedGimmick(battler, gBattleStruct->gimmick.usableGimmick[battler]))
                                 gBattleStruct->gimmick.toActivate |= 1u << battler;
 
                             // Max Move check

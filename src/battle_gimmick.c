@@ -84,26 +84,26 @@ bool32 ShouldTrainerBattlerUseGimmick(enum BattlerId battler, enum Gimmick gimmi
     return FALSE;
 }
 
-// Returns whether a trainer has used a gimmick during a battle.
+// Both active positions share a quota, including while the partner chooses a move.
 bool32 HasTrainerUsedGimmick(enum BattlerId battler, enum Gimmick gimmick)
 {
-    if (IsDoubleBattle() && (IsPartnerMonFromSameTrainer(battler) || (gimmick == GIMMICK_DYNAMAX)))
+    for (enum BattlerId ally = 0; ally < gBattlersCount; ++ally)
     {
-        enum BattlerId partner = GetPartnerBattler(battler);
-        if (gBattleStruct->gimmick.activated[partner][gimmick]
-         || ((gBattleStruct->gimmick.toActivate & (1u << partner)) && gBattleStruct->gimmick.usableGimmick[partner] == gimmick))
+        if (IsOnPlayerSide(ally) != IsOnPlayerSide(battler))
+            continue;
+        for (enum Gimmick used = GIMMICK_MEGA; used < GIMMICKS_COUNT; ++used)
+            if (gBattleStruct->gimmick.activated[ally][used])
+                return TRUE;
+        if (ally != battler && (gBattleStruct->gimmick.toActivate & (1u << ally)))
             return TRUE;
     }
-
-    return gBattleStruct->gimmick.activated[battler][gimmick];
+    return FALSE;
 }
 
-// Sets a gimmick as used by a trainer with checks for Multi Battles.
+// Consumption belongs to this battle position and survives a switch.
 void SetGimmickAsActivated(enum BattlerId battler, enum Gimmick gimmick)
 {
     gBattleStruct->gimmick.activated[battler][gimmick] = TRUE;
-    if (IsDoubleBattle() && (IsPartnerMonFromSameTrainer(battler) || (gimmick == GIMMICK_DYNAMAX)))
-        gBattleStruct->gimmick.activated[GetPartnerBattler(battler)][gimmick] = TRUE;
 }
 
 #define SINGLES_GIMMICK_TRIGGER_POS_X_OPTIMAL (30)

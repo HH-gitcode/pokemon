@@ -936,6 +936,21 @@ void process_layouts(string layouts_filepath, string output_asm, string output_c
     write_text_file(output_c + "layouts.h", layouts_constants_text);
 }
 
+// Pass a directory instead of thousands of arguments on Windows.
+static vector<string> map_paths(char **begin, char **end) {
+    if (end - begin != 1 || !std::filesystem::is_directory(*begin))
+        return vector<string>(begin, end);
+
+    vector<string> paths;
+    for (const auto &entry : std::filesystem::directory_iterator(*begin)) {
+        auto path = entry.path() / "map.json";
+        if (std::filesystem::is_regular_file(path))
+            paths.push_back(path.generic_string());
+    }
+    sort(paths.begin(), paths.end());
+    return paths;
+}
+
 int main(int argc, char *argv[]) {
     if (argc < 3)
         FATAL_ERROR("USAGE: mapjson <mode> <game-version> [options]\n");
@@ -965,12 +980,7 @@ int main(int argc, char *argv[]) {
         infer_separator(argv[3]);
         string filepath(argv[3]);
 
-        vector<string> map_filepaths;
-        const int firstMapFileArg = 4;
-        const int lastMapFileArg = argc - 3;
-        for (int i = firstMapFileArg; i <= lastMapFileArg; i++) {
-            map_filepaths.push_back(argv[i]);
-        }
+        auto map_filepaths = map_paths(argv + 4, argv + argc - 2);
 
         string output_asm(argv[argc - 2]);
         string output_c(argv[argc - 1]);
@@ -994,12 +1004,7 @@ int main(int argc, char *argv[]) {
 
         infer_separator(argv[3]);
 
-        vector<string> filepaths;
-        const int firstMapFileArg = 3;
-        const int lastMapFileArg = argc - 2;
-        for (int i = firstMapFileArg; i <= lastMapFileArg; i++) {
-            filepaths.push_back(argv[i]);
-        }
+        auto filepaths = map_paths(argv + 3, argv + argc - 1);
         string output_ids_file(argv[argc - 1]);
 
         process_event_constants(filepaths, output_ids_file);

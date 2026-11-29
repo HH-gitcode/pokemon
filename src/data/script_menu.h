@@ -1133,8 +1133,24 @@ struct MultichoiceListStruct
     u8 count;
 };
 
+static const struct MenuAction sResearchRegions[] =
+{
+    {COMPOUND_STRING("关都")}, {COMPOUND_STRING("城都")}, {COMPOUND_STRING("丰缘")},
+    {COMPOUND_STRING("神奥")}, {COMPOUND_STRING("合众")}, {COMPOUND_STRING("卡洛斯")},
+    {COMPOUND_STRING("阿罗拉")}, {COMPOUND_STRING("伽勒尔")}, {COMPOUND_STRING("帕底亚")},
+};
+
+static const struct MenuAction sBattleSupplies[] =
+{
+    {COMPOUND_STRING("超级石")}, {COMPOUND_STRING("Z纯晶")},
+    {COMPOUND_STRING("极巨菇菇")}, {COMPOUND_STRING("太晶碎块")},
+    {gText_Exit},
+};
+
 static const struct MultichoiceListStruct sMultichoiceLists[] =
 {
+    [MULTI_HOENN_BATTLE_SUPPLIES] = MULTICHOICE(sBattleSupplies),
+    [MULTI_DEX_RESEARCH_REGION] = MULTICHOICE(sResearchRegions),
     [MULTI_BRINEY_ON_DEWFORD]          = MULTICHOICE(MultichoiceList_BrineyOnDewford),
     [MULTI_PC]                         = MULTICHOICE(MultichoiceList_Exit),
     [MULTI_ENTERINFO]                  = MULTICHOICE(MultichoiceList_EnterInfo),
