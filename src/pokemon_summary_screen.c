@@ -322,8 +322,7 @@ static void BufferLeftColumnIvEvStats(void);
 static void CB2_ReturnToSummaryScreenFromNamingScreen(void);
 static void CB2_PssChangePokemonNickname(void);
 static void ShowUtilityPrompt(s16 mode);
-static void ShowMonSkillsInfo(u8 taskId, s16 mode);
-static void WriteToStatsTilemapBuffer(u32 length, u32 block, u32 statsCoordX, u32 statsCoordY);
+static void ShowMonSkillsInfo(u8 mode);
 void ExtractMonSkillStatsData(struct Pokemon *mon, struct PokeSummary *sum);
 void ExtractMonSkillIvData(struct Pokemon *mon, struct PokeSummary *sum);
 void ExtractMonSkillEvData(struct Pokemon *mon, struct PokeSummary *sum);
@@ -331,8 +330,7 @@ static void PrintTextOnWindow(u8 windowId, const u8 *string, u8 x, u8 y, u8 line
 static void PrintTextOnWindowWithFont(u8 windowId, const u8 *string, u8 x, u8 y, u8 lineSpacing, u8 colorId, u32 fontId);
 static const u8 *GetLetterGrade(u32 stat);
 static u8 AddWindowFromTemplateList(const struct WindowTemplate *template, u8 templateId);
-static u8 IncrementSkillsStatsMode(u8 mode);
-static void ClearStatLabel(u32 length, u32 statsCoordX, u32 statsCoordY);
+static u8 NextSkillsStatsMode(u8 mode);
 u32 GetAdjustedIvData(struct Pokemon *mon, u32 stat);
 static void UpdateMoveRelearnerState();
 static void UpdateRelearnPrompt(void);
@@ -768,6 +766,11 @@ static const TaskFunc sTextPrinterTasks[] =
 };
 
 static const u8 sText_Relearn[] = _("{START_BUTTON}回忆"); // future note: don't decap this, because it mimics the summary screen BG graphics which will not get decapped
+static const u8 *const sSkillsModeNames[] = {
+    [SUMMARY_SKILLS_MODE_STATS] = COMPOUND_STRING("能力值"),
+    [SUMMARY_SKILLS_MODE_IVS]   = COMPOUND_STRING("个体值"),
+    [SUMMARY_SKILLS_MODE_EVS]   = COMPOUND_STRING("努力值"),
+};
 
 static const u8 sMemoNatureTextColor[] = _("{COLOR LIGHT_RED}{SHADOW GREEN}");
 static const u8 sMemoMiscTextColor[] = _("{COLOR WHITE}{SHADOW DARK_GRAY}"); // This is also affected by palettes, apparently
@@ -1662,56 +1665,23 @@ static void CloseSummaryScreen(u8 taskId)
     }
 }
 
-// Update skills page tilemap
 static void ChangeStatLabel(s16 mode)
 {
     if (!P_SUMMARY_SCREEN_IV_EV_TILESET)
         return;
 
-    u32 statsBlock = 169;
-    u32 ivsBlock = 221;
-    u32 evsBlock = 218;
-
-    u32 statsCoordX = 44;
-    u32 statsCoordY = 102;
-
-    u32 statsLength = 3;
-    u32 ivEvLength = 2;
-
-    ClearStatLabel(statsLength, statsCoordX, statsCoordY);
-
-    switch (mode)
-    {
-    case SUMMARY_SKILLS_MODE_STATS:
-        WriteToStatsTilemapBuffer(statsLength, statsBlock, statsCoordX, statsCoordY);
-        break;
-    case SUMMARY_SKILLS_MODE_IVS:
-        WriteToStatsTilemapBuffer(ivEvLength, ivsBlock, statsCoordX, statsCoordY);
-        break;
-    case SUMMARY_SKILLS_MODE_EVS:
-        WriteToStatsTilemapBuffer(ivEvLength, evsBlock, statsCoordX, statsCoordY);
-        break;
-    }
-    CopyBgTilemapBufferToVram(1);
-}
-
-static void WriteToStatsTilemapBuffer(u32 length, u32 block, u32 statsCoordX, u32 statsCoordY)
-{
-    u32 i;
-
-    for (i = 0; i <= length; i++)
-        FillBgTilemapBufferRect(1, block + i, statsCoordX + i, statsCoordY, 1, 1, 2);
-}
-
-static void ClearStatLabel(u32 length, u32 statsCoordX, u32 statsCoordY)
-{
-    u32 blankStatsBlock = 1241;
-
-    u32 i;
-    u32 blankOffset = 3;
-
-    for (i = 0; i <= length; i++)
-        FillBgTilemapBufferRect(1, blankStatsBlock, statsCoordX + blankOffset + i, statsCoordY, 1, 1, 2);
+    // The three Chinese labels at (12, 6) in page_skills.bin share their last tile.
+    static const u16 labels[][4] = {
+        [SUMMARY_SKILLS_MODE_STATS] = {0x20A9, 0x20AA, 0x20AB, 0x20AC},
+        [SUMMARY_SKILLS_MODE_IVS]   = {0x20DD, 0x20DE, 0x20DF, 0x20AC},
+        [SUMMARY_SKILLS_MODE_EVS]   = {0x20DA, 0x20DB, 0x20DC, 0x20AC},
+    };
+    u16 (*page)[0x400] = sMonSummaryScreen->bgTilemapBuffers[PSS_PAGE_SKILLS];
+    memcpy(&page[1][6 * 32 + 12], labels[mode], sizeof(labels[mode]));
+    // Either scrolling background can own this page after visiting the moves page.
+    for (u8 bg = 1; bg <= 2; bg++)
+        if (GetBgTilemapBuffer(bg) == page[0])
+            ScheduleBgCopyTilemapToVram(bg);
 }
 
 static void HandleMoveRelearnerInput(u8 taskId)
@@ -1791,7 +1761,7 @@ static void Task_HandleInput(u8 taskId)
             {
                 if (ShouldShowIvEvPrompt())
                 {
-                    ShowMonSkillsInfo(taskId, IncrementSkillsStatsMode(sMonSummaryScreen->skillsPageMode));
+                    ShowMonSkillsInfo(NextSkillsStatsMode(sMonSummaryScreen->skillsPageMode));
                     PlaySE(SE_SELECT);
                 }
             }
@@ -1816,48 +1786,28 @@ static void Task_HandleInput(u8 taskId)
     }
 }
 
-static u8 IncrementSkillsStatsMode(u8 mode)
+static u8 NextSkillsStatsMode(u8 mode)
 {
     switch (mode)
     {
     case SUMMARY_SKILLS_MODE_STATS:
-        if (P_SUMMARY_SCREEN_EV_ONLY)
-        {
-            sMonSummaryScreen->skillsPageMode = SUMMARY_SKILLS_MODE_EVS;
-            return SUMMARY_SKILLS_MODE_EVS;
-        }
-        else
-        {
-            sMonSummaryScreen->skillsPageMode = SUMMARY_SKILLS_MODE_IVS;
-            return SUMMARY_SKILLS_MODE_IVS;
-        }
-
+        return P_SUMMARY_SCREEN_EV_ONLY ? SUMMARY_SKILLS_MODE_EVS : SUMMARY_SKILLS_MODE_IVS;
     case SUMMARY_SKILLS_MODE_IVS:
-        if (P_SUMMARY_SCREEN_IV_ONLY)
-        {
-            sMonSummaryScreen->skillsPageMode = SUMMARY_SKILLS_MODE_STATS;
-            return SUMMARY_SKILLS_MODE_STATS;
-        }
-        else
-        {
-            sMonSummaryScreen->skillsPageMode = SUMMARY_SKILLS_MODE_EVS;
-            return SUMMARY_SKILLS_MODE_EVS;
-        }
+        return P_SUMMARY_SCREEN_IV_ONLY ? SUMMARY_SKILLS_MODE_STATS : SUMMARY_SKILLS_MODE_EVS;
     case SUMMARY_SKILLS_MODE_EVS:
     default:
-        sMonSummaryScreen->skillsPageMode = SUMMARY_SKILLS_MODE_STATS;
         return SUMMARY_SKILLS_MODE_STATS;
     }
-
 }
 
-static void ShowMonSkillsInfo(u8 taskId, s16 mode)
+static void ShowMonSkillsInfo(u8 mode)
 {
     struct PokeSummary *sum = &sMonSummaryScreen->summary;
     struct Pokemon *mon = &sMonSummaryScreen->currentMon;
 
-    FillWindowPixelBuffer(sMonSummaryScreen->windowIds[PSS_DATA_WINDOW_SKILLS_STATS_LEFT], 0);
-    FillWindowPixelBuffer(sMonSummaryScreen->windowIds[PSS_DATA_WINDOW_SKILLS_STATS_RIGHT], 0);
+    sMonSummaryScreen->skillsPageMode = mode;
+    FillWindowPixelBuffer(AddWindowFromTemplateList(sPageSkillsTemplate, PSS_DATA_WINDOW_SKILLS_STATS_LEFT), PIXEL_FILL(0));
+    FillWindowPixelBuffer(AddWindowFromTemplateList(sPageSkillsTemplate, PSS_DATA_WINDOW_SKILLS_STATS_RIGHT), PIXEL_FILL(0));
 
     if (sMonSummaryScreen->currPageIndex == PSS_PAGE_SKILLS)
     {
@@ -1884,7 +1834,6 @@ static void ShowMonSkillsInfo(u8 taskId, s16 mode)
     PrintLeftColumnStats();
     BufferRightColumnStats();
     PrintRightColumnStats();
-    gTasks[taskId].func = Task_HandleInput;
 }
 
 void ExtractMonSkillStatsData(struct Pokemon *mon, struct PokeSummary *sum)
@@ -2018,12 +1967,6 @@ static void Task_ChangeSummaryMon(u8 taskId)
 
         if (P_SUMMARY_SCREEN_RENAME && sMonSummaryScreen->currPageIndex == PSS_PAGE_INFO)
             ShowUtilityPrompt(SUMMARY_MODE_NORMAL);
-
-        if (ShouldShowIvEvPrompt() && sMonSummaryScreen->currPageIndex == PSS_PAGE_SKILLS)
-        {
-            sMonSummaryScreen->skillsPageMode = SUMMARY_SKILLS_MODE_STATS;
-            ChangeStatLabel(SUMMARY_SKILLS_MODE_STATS);
-        }
 
         if (P_SUMMARY_SCREEN_MOVE_RELEARNER && IS_MOVE_PAGE(sMonSummaryScreen->currPageIndex))
         {
@@ -3733,12 +3676,7 @@ static void PrintSkillsPageText(void)
 {
     PrintHeldItemName();
     PrintRibbonCount();
-    if (ShouldShowIvEvPrompt())
-        ShowUtilityPrompt(SUMMARY_SKILLS_MODE_STATS);
-    BufferLeftColumnStats();
-    PrintLeftColumnStats();
-    BufferRightColumnStats();
-    PrintRightColumnStats();
+    ShowMonSkillsInfo(sMonSummaryScreen->skillsPageMode);
     PrintExpPointsNextLevel();
 }
 
@@ -3833,7 +3771,8 @@ static void BufferStat(u8 *dst, enum Stat statIndex, u32 stat, u32 strId, u32 n)
     static const u8 sTextNatureNeutral[] = _("{COLOR}{01}");
     u8 *txtPtr;
 
-    if (statIndex == 0 || !P_SUMMARY_SCREEN_NATURE_COLORS || gNaturesInfo[sMonSummaryScreen->summary.mintNature].statUp == gNaturesInfo[sMonSummaryScreen->summary.mintNature].statDown)
+    if (sMonSummaryScreen->skillsPageMode != SUMMARY_SKILLS_MODE_STATS
+     || statIndex == STAT_HP || !P_SUMMARY_SCREEN_NATURE_COLORS || gNaturesInfo[sMonSummaryScreen->summary.mintNature].statUp == gNaturesInfo[sMonSummaryScreen->summary.mintNature].statDown)
         txtPtr = StringCopy(dst, sTextNatureNeutral);
     else if (statIndex == gNaturesInfo[sMonSummaryScreen->summary.mintNature].statUp)
         txtPtr = StringCopy(dst, sTextNatureUp);
@@ -4775,9 +4714,6 @@ static inline bool32 ShouldShowIvEvPrompt(void)
 static inline void ShowUtilityPrompt(s16 mode)
 {
     const u8* promptText = NULL;
-    const u8* gText_SkillPageIvs = COMPOUND_STRING("个体值");
-    const u8* gText_SkillPageEvs = COMPOUND_STRING("努力值");
-    const u8* gText_SkillPageStats = COMPOUND_STRING("能力值");
     const u8* gText_Rename = COMPOUND_STRING("更改昵称");
 
     if (sMonSummaryScreen->currPageIndex == PSS_PAGE_INFO)
@@ -4791,24 +4727,20 @@ static inline void ShowUtilityPrompt(s16 mode)
     {
         if (ShouldShowIvEvPrompt())
         {
-            if (mode == SUMMARY_SKILLS_MODE_STATS)
+            u8 skillsMode = sMonSummaryScreen->skillsPageMode;
+            u8 title[32];
+            u8 *end = StringCopy(title, sSkillsModeNames[skillsMode]);
+            if (skillsMode == SUMMARY_SKILLS_MODE_EVS)
             {
-                if (P_SUMMARY_SCREEN_EV_ONLY)
-                    promptText = gText_SkillPageEvs;
-                else
-                    promptText = gText_SkillPageIvs;
+                *end++ = CHAR_SPACE;
+                end = ConvertIntToDecimalStringN(end, GetMonEVCount(&sMonSummaryScreen->currentMon), STR_CONV_MODE_LEFT_ALIGN, 3);
+                *end++ = CHAR_SLASH;
+                ConvertIntToDecimalStringN(end, MAX_TOTAL_EVS, STR_CONV_MODE_LEFT_ALIGN, 3);
             }
-            else if (mode == SUMMARY_SKILLS_MODE_IVS)
-            {
-                if (P_SUMMARY_SCREEN_IV_ONLY)
-                    promptText = gText_SkillPageStats;
-                else
-                    promptText = gText_SkillPageEvs;
-            }
-            else if (mode == SUMMARY_SKILLS_MODE_EVS)
-            {
-                promptText = gText_SkillPageStats;
-            }
+            u8 window = PSS_LABEL_WINDOW_POKEMON_SKILLS_TITLE;
+            FillWindowPixelBuffer(window, PIXEL_FILL(0));
+            PrintTextOnWindowToFitPx(window, title, 2, 1, 0, 1, WindowWidthPx(window) - 2);
+            promptText = sSkillsModeNames[NextSkillsStatsMode(skillsMode)];
         }
     }
     else if (sMonSummaryScreen->currPageIndex == PSS_PAGE_BATTLE_MOVES
