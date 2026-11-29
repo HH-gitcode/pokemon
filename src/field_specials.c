@@ -5783,7 +5783,7 @@ u16 PrepareMissingDexEncounter(void)
     u16 first = region == 0 ? 1 : lastDexNumber[region - 1] + 1;
     for (u16 number = first; number <= lastDexNumber[region]; number++)
     {
-        if (!GetSetPokedexFlag(number, FLAG_GET_CAUGHT))
+        if (NationalToHoennOrder(number) != HOENN_DEX_NONE && !GetSetPokedexFlag(number, FLAG_GET_CAUGHT))
         {
             return NationalPokedexNumToSpecies(number);
         }
@@ -5807,50 +5807,6 @@ u16 GiveHoennGmaxFactor(void)
         {
             u32 enabled = TRUE;
             SetMonData(mon, MON_DATA_GIGANTAMAX_FACTOR, &enabled);
-            return TRUE;
-        }
-    }
-    return FALSE;
-}
-
-u16 ApplyHoennTeraShard(void)
-{
-    static const struct { u16 item; u8 type; } shards[] = {
-        { ITEM_BUG_TERA_SHARD, TYPE_BUG },
-        { ITEM_DARK_TERA_SHARD, TYPE_DARK },
-        { ITEM_DRAGON_TERA_SHARD, TYPE_DRAGON },
-        { ITEM_ELECTRIC_TERA_SHARD, TYPE_ELECTRIC },
-        { ITEM_FAIRY_TERA_SHARD, TYPE_FAIRY },
-        { ITEM_FIGHTING_TERA_SHARD, TYPE_FIGHTING },
-        { ITEM_FIRE_TERA_SHARD, TYPE_FIRE },
-        { ITEM_FLYING_TERA_SHARD, TYPE_FLYING },
-        { ITEM_GHOST_TERA_SHARD, TYPE_GHOST },
-        { ITEM_GRASS_TERA_SHARD, TYPE_GRASS },
-        { ITEM_GROUND_TERA_SHARD, TYPE_GROUND },
-        { ITEM_ICE_TERA_SHARD, TYPE_ICE },
-        { ITEM_NORMAL_TERA_SHARD, TYPE_NORMAL },
-        { ITEM_POISON_TERA_SHARD, TYPE_POISON },
-        { ITEM_PSYCHIC_TERA_SHARD, TYPE_PSYCHIC },
-        { ITEM_ROCK_TERA_SHARD, TYPE_ROCK },
-        { ITEM_STEEL_TERA_SHARD, TYPE_STEEL },
-        { ITEM_WATER_TERA_SHARD, TYPE_WATER },
-        { ITEM_STELLAR_TERA_SHARD, TYPE_STELLAR },
-
-    };
-    if (gSpecialVar_0x8004 >= CalculatePlayerPartyCount())
-        return FALSE;
-    struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][gSpecialVar_0x8004];
-    enum Species species = GetMonData(mon, MON_DATA_SPECIES);
-    if (GetMonData(mon, MON_DATA_IS_EGG) || gSpeciesInfo[species].forceTeraType)
-        return FALSE;
-    u16 held = GetMonData(mon, MON_DATA_HELD_ITEM);
-    for (u32 i = 0; i < ARRAY_COUNT(shards); ++i)
-    {
-        if (held == shards[i].item)
-        {
-            u16 empty = ITEM_NONE;
-            SetMonData(mon, MON_DATA_TERA_TYPE, &shards[i].type);
-            SetMonData(mon, MON_DATA_HELD_ITEM, &empty);
             return TRUE;
         }
     }

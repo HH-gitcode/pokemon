@@ -641,4 +641,3 @@ gSpecials::
 
 	def_special PrepareMissingDexEncounter
 	def_special GiveHoennGmaxFactor
-	def_special ApplyHoennTeraShard

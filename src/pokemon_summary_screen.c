@@ -4959,8 +4959,9 @@ static void PrintGalarInfo(u8 win)
     if(t1!=t2) {end=StringCopy(end,COMPOUND_STRING(" / ")); StringCopy(end,gTypesInfo[t2].name);}
     GalarText(win,FONT_SMALL,COMPOUND_STRING("属性"),6,45,GA_SLATE);
     GalarText(win,FONT_NORMAL,buf,35,44,GA_INK);
-    GalarText(win,FONT_SMALL,COMPOUND_STRING("太晶"),130,45,GA_SLATE);
-    GalarRight(win,FONT_NORMAL,gTypesInfo[s->teraType].name,232,44,GA_INK);
+    GalarText(win,FONT_SMALL,COMPOUND_STRING("超极巨因子"),130,45,GA_SLATE);
+    GalarRight(win,FONT_NORMAL,GetMonData(&sMonSummaryScreen->currentMon,MON_DATA_GIGANTAMAX_FACTOR)
+               ? COMPOUND_STRING("有") : COMPOUND_STRING("无"),232,44,GA_INK);
     FillWindowPixelRect(win,GA_RULE,6,61,227,1);
     GalarText(win,FONT_SMALL,COMPOUND_STRING("携带"),6,64,GA_SLATE);
     GalarText(win,FONT_NORMAL,s->item ? GetItemName(s->item) : COMPOUND_STRING("无"),35,63,GA_INK);

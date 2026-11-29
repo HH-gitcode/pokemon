@@ -60,7 +60,6 @@ LavaridgeTown_Gym_1F_EventScript_FlanneryDefeated::
 	setflag FLAG_WHITEOUT_TO_LAVARIDGE
 	setflag FLAG_DEFEATED_LAVARIDGE_GYM
 	setflag FLAG_BADGE04_GET
-	call Badge4Reward
 	addvar VAR_PETALBURG_GYM_STATE, 1
 	call_if_eq VAR_PETALBURG_GYM_STATE, 6, Common_EventScript_ReadyPetalburgGymForBattle
 	setvar VAR_0x8008, 4
@@ -296,6 +295,3 @@ LavaridgeTown_Gym_1F_Text_FlanneryPostRematch:
 
 LavaridgeTown_Gym_1F_Text_FlanneryRematchNeedTwoMons:
     .string "亚莎：打输一次不会\n让我泄气。\p我爱宝可梦，\n我爱对战，\l而且……我爱这间道馆！\p让我们用炙热的招式\n开战吧！\p啊，慢着，你只带了1只\n可以对战的宝可梦？\p你来找我时至少得\n带2只宝可梦吧。$"
-
-Badge4GimmickText:
-	.string "伊布携带了一般Z。\n选择撞击，按START发动Z招式！$"

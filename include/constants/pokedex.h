@@ -1082,15 +1082,139 @@ enum NationalDexOrder
 
 #define POKEMON_SLOTS_NUMBER (NATIONAL_DEX_COUNT + 1)
 
-#if P_NEW_EVOS_IN_REGIONAL_DEX
-#define HOENN_DEX_IF(config, ...) CAT(HOENN_DEX_IF_, config)(__VA_ARGS__)
-#define HOENN_DEX_IF_0(...)
-#define HOENN_DEX_IF_1(...) __VA_ARGS__
-#else
-#define HOENN_DEX_IF(config, ...)
-#endif
-
+// The adventure dex uses stable National Dex IDs in generation order.
 #define FOREACH_SPECIES_IN_HOENN_DEX_ORDER(F) \
+    F(BULBASAUR) \
+    F(IVYSAUR) \
+    F(VENUSAUR) \
+    F(CHARMANDER) \
+    F(CHARMELEON) \
+    F(CHARIZARD) \
+    F(SQUIRTLE) \
+    F(WARTORTLE) \
+    F(BLASTOISE) \
+    F(CATERPIE) \
+    F(METAPOD) \
+    F(BUTTERFREE) \
+    F(WEEDLE) \
+    F(KAKUNA) \
+    F(BEEDRILL) \
+    F(PIKACHU) \
+    F(RAICHU) \
+    F(SANDSHREW) \
+    F(SANDSLASH) \
+    F(VULPIX) \
+    F(NINETALES) \
+    F(JIGGLYPUFF) \
+    F(WIGGLYTUFF) \
+    F(ZUBAT) \
+    F(GOLBAT) \
+    F(ODDISH) \
+    F(GLOOM) \
+    F(VILEPLUME) \
+    F(MEOWTH) \
+    F(PERSIAN) \
+    F(PSYDUCK) \
+    F(GOLDUCK) \
+    F(GROWLITHE) \
+    F(ARCANINE) \
+    F(ABRA) \
+    F(KADABRA) \
+    F(ALAKAZAM) \
+    F(MACHOP) \
+    F(MACHOKE) \
+    F(MACHAMP) \
+    F(TENTACOOL) \
+    F(TENTACRUEL) \
+    F(GEODUDE) \
+    F(GRAVELER) \
+    F(GOLEM) \
+    F(MAGNEMITE) \
+    F(MAGNETON) \
+    F(DODUO) \
+    F(DODRIO) \
+    F(GRIMER) \
+    F(MUK) \
+    F(GASTLY) \
+    F(HAUNTER) \
+    F(GENGAR) \
+    F(VOLTORB) \
+    F(ELECTRODE) \
+    F(KOFFING) \
+    F(WEEZING) \
+    F(RHYHORN) \
+    F(RHYDON) \
+    F(HORSEA) \
+    F(SEADRA) \
+    F(GOLDEEN) \
+    F(SEAKING) \
+    F(STARYU) \
+    F(STARMIE) \
+    F(SCYTHER) \
+    F(PINSIR) \
+    F(MAGIKARP) \
+    F(GYARADOS) \
+    F(LAPRAS) \
+    F(DITTO) \
+    F(EEVEE) \
+    F(VAPOREON) \
+    F(JOLTEON) \
+    F(FLAREON) \
+    F(SNORLAX) \
+    F(DRATINI) \
+    F(DRAGONAIR) \
+    F(DRAGONITE) \
+    F(MEWTWO) \
+    F(MEW) \
+    F(CHIKORITA) \
+    F(BAYLEEF) \
+    F(MEGANIUM) \
+    F(CYNDAQUIL) \
+    F(QUILAVA) \
+    F(TYPHLOSION) \
+    F(TOTODILE) \
+    F(CROCONAW) \
+    F(FERALIGATR) \
+    F(CROBAT) \
+    F(CHINCHOU) \
+    F(LANTURN) \
+    F(PICHU) \
+    F(IGGLYBUFF) \
+    F(TOGEPI) \
+    F(TOGETIC) \
+    F(NATU) \
+    F(XATU) \
+    F(MAREEP) \
+    F(FLAAFFY) \
+    F(AMPHAROS) \
+    F(BELLOSSOM) \
+    F(MARILL) \
+    F(AZUMARILL) \
+    F(SUDOWOODO) \
+    F(WOOPER) \
+    F(QUAGSIRE) \
+    F(ESPEON) \
+    F(UMBREON) \
+    F(WOBBUFFET) \
+    F(GIRAFARIG) \
+    F(SCIZOR) \
+    F(HERACROSS) \
+    F(SLUGMA) \
+    F(MAGCARGO) \
+    F(CORSOLA) \
+    F(SKARMORY) \
+    F(HOUNDOUR) \
+    F(HOUNDOOM) \
+    F(KINGDRA) \
+    F(PHANPY) \
+    F(DONPHAN) \
+    F(SMEARGLE) \
+    F(LARVITAR) \
+    F(PUPITAR) \
+    F(TYRANITAR) \
+    F(LUGIA) \
+    F(HO_OH) \
+    F(CELEBI) \
     F(TREECKO) \
     F(GROVYLE) \
     F(SCEPTILE) \
@@ -1104,7 +1228,6 @@ enum NationalDexOrder
     F(MIGHTYENA) \
     F(ZIGZAGOON) \
     F(LINOONE) \
-    HOENN_DEX_IF(P_GALARIAN_FORMS, F(OBSTAGOON)) \
     F(WURMPLE) \
     F(SILCOON) \
     F(BEAUTIFLY) \
@@ -1123,7 +1246,6 @@ enum NationalDexOrder
     F(RALTS) \
     F(KIRLIA) \
     F(GARDEVOIR) \
-    HOENN_DEX_IF(P_GEN_4_CROSS_EVOS, F(GALLADE)) \
     F(SURSKIT) \
     F(MASQUERAIN) \
     F(SHROOMISH) \
@@ -1131,9 +1253,6 @@ enum NationalDexOrder
     F(SLAKOTH) \
     F(VIGOROTH) \
     F(SLAKING) \
-    F(ABRA) \
-    F(KADABRA) \
-    F(ALAKAZAM) \
     F(NINCADA) \
     F(NINJASK) \
     F(SHEDINJA) \
@@ -1142,55 +1261,24 @@ enum NationalDexOrder
     F(EXPLOUD) \
     F(MAKUHITA) \
     F(HARIYAMA) \
-    F(GOLDEEN) \
-    F(SEAKING) \
-    F(MAGIKARP) \
-    F(GYARADOS) \
     F(AZURILL) \
-    F(MARILL) \
-    F(AZUMARILL) \
-    F(GEODUDE) \
-    F(GRAVELER) \
-    F(GOLEM) \
     F(NOSEPASS) \
-    HOENN_DEX_IF(P_GEN_4_CROSS_EVOS, F(PROBOPASS)) \
     F(SKITTY) \
     F(DELCATTY) \
-    F(ZUBAT) \
-    F(GOLBAT) \
-    F(CROBAT) \
-    F(TENTACOOL) \
-    F(TENTACRUEL) \
     F(SABLEYE) \
     F(MAWILE) \
     F(ARON) \
     F(LAIRON) \
     F(AGGRON) \
-    F(MACHOP) \
-    F(MACHOKE) \
-    F(MACHAMP) \
     F(MEDITITE) \
     F(MEDICHAM) \
     F(ELECTRIKE) \
     F(MANECTRIC) \
     F(PLUSLE) \
     F(MINUN) \
-    F(MAGNEMITE) \
-    F(MAGNETON) \
-    HOENN_DEX_IF(P_GEN_4_CROSS_EVOS, F(MAGNEZONE)) \
-    F(VOLTORB) \
-    F(ELECTRODE) \
     F(VOLBEAT) \
     F(ILLUMISE) \
-    F(ODDISH) \
-    F(GLOOM) \
-    F(VILEPLUME) \
-    F(BELLOSSOM) \
-    F(DODUO) \
-    F(DODRIO) \
-    HOENN_DEX_IF(P_GEN_4_CROSS_EVOS, F(BUDEW)) \
     F(ROSELIA) \
-    HOENN_DEX_IF(P_GEN_4_CROSS_EVOS, F(ROSERADE)) \
     F(GULPIN) \
     F(SWALOT) \
     F(CARVANHA) \
@@ -1199,19 +1287,10 @@ enum NationalDexOrder
     F(WAILORD) \
     F(NUMEL) \
     F(CAMERUPT) \
-    F(SLUGMA) \
-    F(MAGCARGO) \
     F(TORKOAL) \
-    F(GRIMER) \
-    F(MUK) \
-    F(KOFFING) \
-    F(WEEZING) \
     F(SPOINK) \
     F(GRUMPIG) \
-    F(SANDSHREW) \
-    F(SANDSLASH) \
     F(SPINDA) \
-    F(SKARMORY) \
     F(TRAPINCH) \
     F(VIBRAVA) \
     F(FLYGON) \
@@ -1233,47 +1312,20 @@ enum NationalDexOrder
     F(CRADILY) \
     F(ANORITH) \
     F(ARMALDO) \
-    F(IGGLYBUFF) \
-    F(JIGGLYPUFF) \
-    F(WIGGLYTUFF) \
     F(FEEBAS) \
     F(MILOTIC) \
     F(CASTFORM) \
-    F(STARYU) \
-    F(STARMIE) \
     F(KECLEON) \
     F(SHUPPET) \
     F(BANETTE) \
     F(DUSKULL) \
     F(DUSCLOPS) \
-    HOENN_DEX_IF(P_GEN_4_CROSS_EVOS, F(DUSKNOIR)) \
     F(TROPIUS) \
-    HOENN_DEX_IF(P_GEN_4_CROSS_EVOS, F(CHINGLING)) \
     F(CHIMECHO) \
     F(ABSOL) \
-    F(VULPIX) \
-    F(NINETALES) \
-    F(PICHU) \
-    F(PIKACHU) \
-    F(RAICHU) \
-    F(PSYDUCK) \
-    F(GOLDUCK) \
     F(WYNAUT) \
-    F(WOBBUFFET) \
-    F(NATU) \
-    F(XATU) \
-    F(GIRAFARIG) \
-    HOENN_DEX_IF(P_GEN_9_CROSS_EVOS, F(FARIGIRAF)) \
-    F(PHANPY) \
-    F(DONPHAN) \
-    F(PINSIR) \
-    F(HERACROSS) \
-    F(RHYHORN) \
-    F(RHYDON) \
-    HOENN_DEX_IF(P_GEN_4_CROSS_EVOS, F(RHYPERIOR)) \
     F(SNORUNT) \
     F(GLALIE) \
-    HOENN_DEX_IF(P_GEN_4_CROSS_EVOS, F(FROSLASS)) \
     F(SPHEAL) \
     F(SEALEO) \
     F(WALREIN) \
@@ -1281,14 +1333,7 @@ enum NationalDexOrder
     F(HUNTAIL) \
     F(GOREBYSS) \
     F(RELICANTH) \
-    F(CORSOLA) \
-    HOENN_DEX_IF(P_GALARIAN_FORMS, F(CURSOLA)) \
-    F(CHINCHOU) \
-    F(LANTURN) \
     F(LUVDISC) \
-    F(HORSEA) \
-    F(SEADRA) \
-    F(KINGDRA) \
     F(BAGON) \
     F(SHELGON) \
     F(SALAMENCE) \
@@ -1304,7 +1349,238 @@ enum NationalDexOrder
     F(GROUDON) \
     F(RAYQUAZA) \
     F(JIRACHI) \
-    F(DEOXYS)
+    F(DEOXYS) \
+    F(TURTWIG) \
+    F(GROTLE) \
+    F(TORTERRA) \
+    F(CHIMCHAR) \
+    F(MONFERNO) \
+    F(INFERNAPE) \
+    F(PIPLUP) \
+    F(PRINPLUP) \
+    F(EMPOLEON) \
+    F(STARLY) \
+    F(STARAVIA) \
+    F(STARAPTOR) \
+    F(SHINX) \
+    F(LUXIO) \
+    F(LUXRAY) \
+    F(BUDEW) \
+    F(ROSERADE) \
+    F(CHINGLING) \
+    F(BONSLY) \
+    F(SPIRITOMB) \
+    F(GIBLE) \
+    F(GABITE) \
+    F(GARCHOMP) \
+    F(MUNCHLAX) \
+    F(RIOLU) \
+    F(LUCARIO) \
+    F(MAGNEZONE) \
+    F(RHYPERIOR) \
+    F(TOGEKISS) \
+    F(LEAFEON) \
+    F(GLACEON) \
+    F(GALLADE) \
+    F(PROBOPASS) \
+    F(DUSKNOIR) \
+    F(FROSLASS) \
+    F(ROTOM) \
+    F(DIALGA) \
+    F(PALKIA) \
+    F(GIRATINA) \
+    F(DARKRAI) \
+    F(ARCEUS) \
+    F(SNIVY) \
+    F(SERVINE) \
+    F(SERPERIOR) \
+    F(TEPIG) \
+    F(PIGNITE) \
+    F(EMBOAR) \
+    F(OSHAWOTT) \
+    F(DEWOTT) \
+    F(SAMUROTT) \
+    F(ROGGENROLA) \
+    F(BOLDORE) \
+    F(GIGALITH) \
+    F(DRILBUR) \
+    F(EXCADRILL) \
+    F(AUDINO) \
+    F(SEWADDLE) \
+    F(SWADLOON) \
+    F(LEAVANNY) \
+    F(SANDILE) \
+    F(KROKOROK) \
+    F(KROOKODILE) \
+    F(TRUBBISH) \
+    F(GARBODOR) \
+    F(ZORUA) \
+    F(ZOROARK) \
+    F(JOLTIK) \
+    F(GALVANTULA) \
+    F(LITWICK) \
+    F(LAMPENT) \
+    F(CHANDELURE) \
+    F(AXEW) \
+    F(FRAXURE) \
+    F(HAXORUS) \
+    F(DEINO) \
+    F(ZWEILOUS) \
+    F(HYDREIGON) \
+    F(LARVESTA) \
+    F(VOLCARONA) \
+    F(RESHIRAM) \
+    F(ZEKROM) \
+    F(KYUREM) \
+    F(CHESPIN) \
+    F(QUILLADIN) \
+    F(CHESNAUGHT) \
+    F(FENNEKIN) \
+    F(BRAIXEN) \
+    F(DELPHOX) \
+    F(FROAKIE) \
+    F(FROGADIER) \
+    F(GRENINJA) \
+    F(FLETCHLING) \
+    F(FLETCHINDER) \
+    F(TALONFLAME) \
+    F(ESPURR) \
+    F(MEOWSTIC) \
+    F(HONEDGE) \
+    F(DOUBLADE) \
+    F(AEGISLASH) \
+    F(INKAY) \
+    F(MALAMAR) \
+    F(SYLVEON) \
+    F(HAWLUCHA) \
+    F(GOOMY) \
+    F(SLIGGOO) \
+    F(GOODRA) \
+    F(NOIBAT) \
+    F(NOIVERN) \
+    F(XERNEAS) \
+    F(YVELTAL) \
+    F(ZYGARDE) \
+    F(DIANCIE) \
+    F(ROWLET) \
+    F(DARTRIX) \
+    F(DECIDUEYE) \
+    F(LITTEN) \
+    F(TORRACAT) \
+    F(INCINEROAR) \
+    F(POPPLIO) \
+    F(BRIONNE) \
+    F(PRIMARINA) \
+    F(GRUBBIN) \
+    F(CHARJABUG) \
+    F(VIKAVOLT) \
+    F(ROCKRUFF) \
+    F(LYCANROC) \
+    F(WISHIWASHI) \
+    F(SALANDIT) \
+    F(SALAZZLE) \
+    F(WIMPOD) \
+    F(GOLISOPOD) \
+    F(SANDYGAST) \
+    F(PALOSSAND) \
+    F(MIMIKYU) \
+    F(TAPU_KOKO) \
+    F(COSMOG) \
+    F(COSMOEM) \
+    F(SOLGALEO) \
+    F(LUNALA) \
+    F(NIHILEGO) \
+    F(NECROZMA) \
+    F(MELTAN) \
+    F(MELMETAL) \
+    F(GROOKEY) \
+    F(THWACKEY) \
+    F(RILLABOOM) \
+    F(SCORBUNNY) \
+    F(RABOOT) \
+    F(CINDERACE) \
+    F(SOBBLE) \
+    F(DRIZZILE) \
+    F(INTELEON) \
+    F(ROOKIDEE) \
+    F(CORVISQUIRE) \
+    F(CORVIKNIGHT) \
+    F(CHEWTLE) \
+    F(DREDNAW) \
+    F(YAMPER) \
+    F(BOLTUND) \
+    F(APPLIN) \
+    F(FLAPPLE) \
+    F(APPLETUN) \
+    F(TOXEL) \
+    F(TOXTRICITY) \
+    F(SIZZLIPEDE) \
+    F(CENTISKORCH) \
+    F(HATENNA) \
+    F(HATTREM) \
+    F(HATTERENE) \
+    F(IMPIDIMP) \
+    F(MORGREM) \
+    F(GRIMMSNARL) \
+    F(OBSTAGOON) \
+    F(PERRSERKER) \
+    F(CURSOLA) \
+    F(MILCERY) \
+    F(ALCREMIE) \
+    F(SNOM) \
+    F(FROSMOTH) \
+    F(DURALUDON) \
+    F(DREEPY) \
+    F(DRAKLOAK) \
+    F(DRAGAPULT) \
+    F(ZACIAN) \
+    F(ZAMAZENTA) \
+    F(ETERNATUS) \
+    F(KUBFU) \
+    F(URSHIFU) \
+    F(KLEAVOR) \
+    F(SPRIGATITO) \
+    F(FLORAGATO) \
+    F(MEOWSCARADA) \
+    F(FUECOCO) \
+    F(CROCALOR) \
+    F(SKELEDIRGE) \
+    F(QUAXLY) \
+    F(QUAXWELL) \
+    F(QUAQUAVAL) \
+    F(PAWMI) \
+    F(PAWMO) \
+    F(PAWMOT) \
+    F(TANDEMAUS) \
+    F(MAUSHOLD) \
+    F(NACLI) \
+    F(NACLSTACK) \
+    F(GARGANACL) \
+    F(CHARCADET) \
+    F(ARMAROUGE) \
+    F(CERULEDGE) \
+    F(TINKATINK) \
+    F(TINKATUFF) \
+    F(TINKATON) \
+    F(FINIZEN) \
+    F(PALAFIN) \
+    F(CLODSIRE) \
+    F(FARIGIRAF) \
+    F(GREAT_TUSK) \
+    F(FRIGIBAX) \
+    F(ARCTIBAX) \
+    F(BAXCALIBUR) \
+    F(GIMMIGHOUL) \
+    F(GHOLDENGO) \
+    F(IRON_VALIANT) \
+    F(KORAIDON) \
+    F(MIRAIDON) \
+    F(DIPPLIN) \
+    F(OGERPON) \
+    F(ARCHALUDON) \
+    F(HYDRAPPLE) \
+    F(TERAPAGOS) \
+    F(PECHARUNT)
 
 // Hoenn Pokédex order
 enum HoennDexOrder
@@ -1313,6 +1589,7 @@ enum HoennDexOrder
     #define HOENN_DEX_ENUM(name) HOENN_DEX_ ##name,
     FOREACH_SPECIES_IN_HOENN_DEX_ORDER(HOENN_DEX_ENUM)
     #undef HOENN_DEX_ENUM
+    HOENN_DEX_COUNT,
 };
 
 
@@ -1525,7 +1802,6 @@ enum KantoDexOrder
 };
 
 #define KANTO_DEX_COUNT (KANTO_DEX_MEW + 1)
-#define HOENN_DEX_COUNT (HOENN_DEX_DEOXYS + 1)
 
 #define REGIONAL_DEX_COUNT (IS_FRLG ? KANTO_DEX_COUNT : HOENN_DEX_COUNT)
 

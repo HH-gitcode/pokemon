@@ -123,7 +123,7 @@ static enum Species GetRandomSpeciesAtIndex(const struct RandomSpeciesGeneratorO
     if (options->speciesPoolCount != 0)
         return options->speciesPool[index];
 
-    if (options->dexMode == RANDOM_MON_DEX_HOENN)
+    if (!IS_FRLG || options->dexMode == RANDOM_MON_DEX_HOENN)
         return NationalPokedexNumToSpecies(HoennToNationalOrder(index + 1));
 
     return NationalPokedexNumToSpecies(index + 1);
@@ -263,7 +263,7 @@ enum Species GetRandomSpecies(u32 optionId, const struct FilterFuncArgs *filterF
         }
         poolSize = options->speciesPoolCount;
     }
-    else if (options->dexMode == RANDOM_MON_DEX_HOENN)
+    else if (!IS_FRLG || options->dexMode == RANDOM_MON_DEX_HOENN)
     {
         poolSize = HOENN_DEX_COUNT - 1;
     }

@@ -832,7 +832,7 @@ NationalDexDone:
 	release
 	end
 NationalDexOfferText:
-	.string "全国图鉴调查发现了{STR_VAR_1}！\n要尝试捕捉吗？$"
+	.string "精选图鉴调查发现了{STR_VAR_1}！\n要尝试捕捉吗？$"
 NationalDexRegionText:
 	.string "选一个想调查的地区吧。\n我会找你图鉴里还缺的宝可梦。$"
 NationalDexDoneText:

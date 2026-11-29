@@ -82,8 +82,6 @@ bool32 CanDynamax(enum BattlerId battler)
     if (!TESTING && (GetBattlerPosition(battler) == B_POSITION_PLAYER_LEFT
         || (!(gBattleTypeFlags & BATTLE_TYPE_MULTI) && GetBattlerPosition(battler) == B_POSITION_PLAYER_RIGHT)))
     {
-        if (CheckBagHasItem(ITEM_TERA_ORB, 1) && gBattleMons[battler].item != ITEM_MAX_MUSHROOMS)
-            return FALSE;
         if (!CheckBagHasItem(ITEM_DYNAMAX_BAND, 1))
             return FALSE;
         if (B_FLAG_DYNAMAX_BATTLE != 0 && !FlagGet(B_FLAG_DYNAMAX_BATTLE))
@@ -108,8 +106,8 @@ bool32 CanDynamax(enum BattlerId battler)
     if (GetActiveGimmick(battler) != GIMMICK_NONE)
         return FALSE;
 
-    // Check if battler is holding a Z-Crystal or Mega Stone.
-    if (!TESTING && (holdEffect == HOLD_EFFECT_Z_CRYSTAL || holdEffect == HOLD_EFFECT_MEGA_STONE))  // tests make this check already
+    // A held Mega Stone selects Mega Evolution over Dynamax.
+    if (!TESTING && holdEffect == HOLD_EFFECT_MEGA_STONE)
         return FALSE;
 
     // TODO: Cannot Dynamax in a Max Raid if you don't have Dynamax Energy.

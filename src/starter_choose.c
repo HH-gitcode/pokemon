@@ -14,6 +14,7 @@
 #include "sound.h"
 #include "sprite.h"
 #include "starter_choose.h"
+#include "string_util.h"
 #include "strings.h"
 #include "task.h"
 #include "text.h"
@@ -110,16 +111,23 @@ static const u8 sStarterLabelCoords[STARTER_MON_COUNT][2] =
     {8, 4},
 };
 
-#define GRASS_STARTER (IS_FRLG ? SPECIES_BULBASAUR  : SPECIES_TREECKO)
-#define FIRE_STARTER  (IS_FRLG ? SPECIES_CHARMANDER : SPECIES_TORCHIC)
-#define WATER_STARTER (IS_FRLG ? SPECIES_SQUIRTLE   : SPECIES_MUDKIP )
-
-static const u16 sStarterMon[STARTER_MON_COUNT] =
+static const struct
 {
-    GRASS_STARTER,
-    FIRE_STARTER,
-    WATER_STARTER,
+    const u8 *region;
+    u16 species[STARTER_MON_COUNT];
+} sStarterTrios[] =
+{
+    {COMPOUND_STRING("关都"),   {SPECIES_BULBASAUR,  SPECIES_CHARMANDER, SPECIES_SQUIRTLE}},
+    {COMPOUND_STRING("城都"),   {SPECIES_CHIKORITA,  SPECIES_CYNDAQUIL,  SPECIES_TOTODILE}},
+    {COMPOUND_STRING("丰缘"),   {SPECIES_TREECKO,    SPECIES_TORCHIC,    SPECIES_MUDKIP}},
+    {COMPOUND_STRING("神奥"),   {SPECIES_TURTWIG,    SPECIES_CHIMCHAR,   SPECIES_PIPLUP}},
+    {COMPOUND_STRING("合众"),   {SPECIES_SNIVY,      SPECIES_TEPIG,      SPECIES_OSHAWOTT}},
+    {COMPOUND_STRING("卡洛斯"), {SPECIES_CHESPIN,    SPECIES_FENNEKIN,   SPECIES_FROAKIE}},
+    {COMPOUND_STRING("阿罗拉"), {SPECIES_ROWLET,     SPECIES_LITTEN,     SPECIES_POPPLIO}},
+    {COMPOUND_STRING("伽勒尔"), {SPECIES_GROOKEY,    SPECIES_SCORBUNNY,  SPECIES_SOBBLE}},
+    {COMPOUND_STRING("帕底亚"), {SPECIES_SPRIGATITO, SPECIES_FUECOCO,    SPECIES_QUAXLY}},
 };
+static const u8 sStarterHelp[] = _("{STR_VAR_1}的御三家\n左右选球，L/R换地区。");
 
 static const struct BgTemplate sBgTemplates[3] =
 {
@@ -347,11 +355,19 @@ static const struct SpriteTemplate sSpriteTemplate_StarterCircle =
 };
 
 // .text
+static u32 GetStarterTrioIndex(void)
+{
+    u16 generation = VarGet(VAR_STARTER_GENERATION);
+    if (generation == 0 || generation > ARRAY_COUNT(sStarterTrios))
+        return IS_FRLG ? 0 : 2;
+    return generation - 1;
+}
+
 u16 GetStarterPokemon(u16 chosenStarterId)
 {
-    if (chosenStarterId > STARTER_MON_COUNT)
+    if (chosenStarterId >= STARTER_MON_COUNT)
         chosenStarterId = 0;
-    return sStarterMon[chosenStarterId];
+    return sStarterTrios[GetStarterTrioIndex()].species[chosenStarterId];
 }
 
 static void VblankCB_StarterChoose(void)
@@ -474,7 +490,10 @@ static void Task_StarterChoose(u8 taskId)
 {
     CreateStarterPokemonLabel(gTasks[taskId].tStarterSelection);
     DrawStdFrameWithCustomTileAndPalette(0, FALSE, 0x2A8, 0xD);
-    AddTextPrinterParameterized(0, FONT_NORMAL, gText_BirchInTrouble, 0, 1, 0, NULL);
+    FillWindowPixelBuffer(0, PIXEL_FILL(1));
+    StringCopy(gStringVar1, sStarterTrios[GetStarterTrioIndex()].region);
+    StringExpandPlaceholders(gStringVar4, sStarterHelp);
+    AddTextPrinterParameterized(0, FONT_NORMAL, gStringVar4, 0, 1, 0, NULL);
     PutWindowTilemap(0);
     ScheduleBgCopyTilemapToVram(0);
     gTasks[taskId].func = Task_HandleStarterChooseInput;
@@ -501,6 +520,15 @@ static void Task_HandleStarterChooseInput(u8 taskId)
 
         gTasks[taskId].tPkmnSpriteId = spriteId;
         gTasks[taskId].func = Task_WaitForStarterSprite;
+    }
+    else if (JOY_NEW(L_BUTTON | R_BUTTON))
+    {
+        u32 count = ARRAY_COUNT(sStarterTrios);
+        u32 next = (GetStarterTrioIndex() + (JOY_NEW(R_BUTTON) ? 1 : count - 1)) % count;
+        VarSet(VAR_STARTER_GENERATION, next + 1);
+        ClearStarterLabel();
+        PlaySE(SE_SELECT);
+        gTasks[taskId].func = Task_StarterChoose;
     }
     else if (JOY_NEW(DPAD_LEFT) && selection > 0)
     {

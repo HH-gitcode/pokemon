@@ -1142,8 +1142,7 @@ static const struct MenuAction sResearchRegions[] =
 
 static const struct MenuAction sBattleSupplies[] =
 {
-    {COMPOUND_STRING("超级石")}, {COMPOUND_STRING("Z纯晶")},
-    {COMPOUND_STRING("极巨菇菇")}, {COMPOUND_STRING("太晶碎块")},
+    {COMPOUND_STRING("超级石")}, {COMPOUND_STRING("极巨菇菇")},
     {gText_Exit},
 };
 

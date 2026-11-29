@@ -2059,6 +2059,8 @@ static void FreeWindowAndBgBuffers(void)
 
 bool32 ShouldSkipPokedexListEntry(enum NationalDexOrder dexNum)
 {
+    if (!IS_FRLG && NationalToHoennOrder(dexNum) == HOENN_DEX_NONE)
+        return TRUE;
     if (P_SKIP_POKEDEX_GAPS == DONT_SKIP_GAPS)
         return FALSE;
 
@@ -2091,18 +2093,18 @@ void CreatePokedexList(u8 dexMode, u8 order)
     {
     default:
     case DEX_MODE_HOENN:
-        temp_dexCount = REGIONAL_DEX_COUNT;
+        temp_dexCount = REGIONAL_DEX_COUNT - 1;
         temp_isHoennDex = TRUE;
         break;
     case DEX_MODE_NATIONAL:
         if (IsNationalPokedexEnabled())
         {
-            temp_dexCount = NATIONAL_DEX_COUNT;
+            temp_dexCount = IS_FRLG ? NATIONAL_DEX_COUNT : HOENN_DEX_COUNT - 1;
             temp_isHoennDex = FALSE;
         }
         else
         {
-            temp_dexCount = REGIONAL_DEX_COUNT;
+            temp_dexCount = REGIONAL_DEX_COUNT - 1;
             temp_isHoennDex = TRUE;
         }
         break;
@@ -2119,7 +2121,7 @@ void CreatePokedexList(u8 dexMode, u8 order)
             }
             else
             {
-                temp_dexNum = i + 1;
+                temp_dexNum = IS_FRLG ? i + 1 : HoennToNationalOrder(i + 1);
                 if (GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN))
                     r10 = 1;
             }
@@ -4508,6 +4510,9 @@ s8 GetSetPokedexFlag(enum NationalDexOrder nationalDexNo, u8 caseID)
     u32 index, bit, mask;
     s8 retVal = 0;
 
+    if (nationalDexNo == 0 || nationalDexNo > NATIONAL_DEX_COUNT
+        || (!IS_FRLG && NationalToHoennOrder(nationalDexNo) == HOENN_DEX_NONE))
+        return 0;
     nationalDexNo--;
     index = nationalDexNo / 8;
     bit = nationalDexNo % 8;
@@ -4619,7 +4624,7 @@ bool16 HasAllHoennMons(void)
     for (i = 0; i < HOENN_DEX_COUNT - 1; i++)
     {
         j = HoennToNationalOrder(i + 1);
-        if (!(gSpeciesInfo[j].isMythical && !gSpeciesInfo[j].dexForceRequired) && !GetSetPokedexFlag(j, FLAG_GET_CAUGHT))
+        if (!GetSetPokedexFlag(j, FLAG_GET_CAUGHT))
             return FALSE;
     }
     return TRUE;
@@ -4642,6 +4647,9 @@ bool16 HasAllKantoMons(void)
 bool16 HasAllMons(void)
 {
     u32 i, j;
+
+    if (!IS_FRLG)
+        return HasAllHoennMons();
 
     for (i = 1; i < NATIONAL_DEX_COUNT + 1; i++)
     {

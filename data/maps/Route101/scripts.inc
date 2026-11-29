@@ -218,6 +218,12 @@ Route101_EventScript_RouteSign::
 Route101_EventScript_BirchsBag::
 	lock
 	faceplayer
+	msgbox Route101_Text_StarterRegion, MSGBOX_DEFAULT
+	multichoicegrid 0, 0, MULTI_DEX_RESEARCH_REGION, 3, FALSE
+	goto_if_eq VAR_RESULT, MULTI_B_PRESSED, Route101_CancelStarterRegion
+	copyvar VAR_STARTER_GENERATION, VAR_RESULT
+	addvar VAR_STARTER_GENERATION, 1
+	closemessage
 	setflag FLAG_SYS_POKEMON_GET
 	setflag FLAG_RESCUED_BIRCH
 	fadescreen FADE_TO_BLACK
@@ -243,6 +249,13 @@ Route101_EventScript_BirchsBag::
 	waitstate
 	release
 	end
+
+Route101_CancelStarterRegion:
+	release
+	end
+
+Route101_Text_StarterRegion:
+	.string "背包里有九个地区的御三家。\n要从哪个地区选伙伴？$"
 
 Route101_EventScript_HideMayInBedroom::
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM

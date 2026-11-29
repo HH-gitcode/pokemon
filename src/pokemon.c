@@ -144,6 +144,13 @@ static const enum NationalDexOrder sHoennToNationalOrder[HOENN_DEX_COUNT - 1] =
     FOREACH_SPECIES_IN_HOENN_DEX_ORDER(HOENN_TO_NATIONAL)
 };
 
+#define NATIONAL_TO_HOENN(name) [NATIONAL_DEX_##name] = HOENN_DEX_##name,
+static const u16 sNationalToHoennOrder[NATIONAL_DEX_COUNT + 1] =
+{
+    FOREACH_SPECIES_IN_HOENN_DEX_ORDER(NATIONAL_TO_HOENN)
+};
+#undef NATIONAL_TO_HOENN
+
 // In Battle Palace, moves are chosen based on the Pokémon's nature rather than by the player
 // Moves are grouped into "Attack", "Defense", or "Support" (see PALACE_MOVE_GROUP_*)
 // Each nature has a certain percent chance of selecting a move from a particular group
@@ -4680,20 +4687,9 @@ enum KantoDexOrder NationalToKantoOrder(enum NationalDexOrder nationalNum)
 
 enum HoennDexOrder NationalToHoennOrder(enum NationalDexOrder nationalNum)
 {
-    u16 hoennNum;
-
-    if (!nationalNum)
-        return 0;
-
-    hoennNum = 0;
-
-    while (hoennNum < (HOENN_DEX_COUNT - 1) && sHoennToNationalOrder[hoennNum] != nationalNum)
-        hoennNum++;
-
-    if (hoennNum >= HOENN_DEX_COUNT - 1)
-        return 0;
-
-    return hoennNum + 1;
+    if ((u32)nationalNum >= ARRAY_COUNT(sNationalToHoennOrder))
+        return HOENN_DEX_NONE;
+    return sNationalToHoennOrder[nationalNum];
 }
 
 enum NationalDexOrder SpeciesToNationalPokedexNum(enum Species species)
