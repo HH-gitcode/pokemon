@@ -30,7 +30,7 @@
 #include "frontier_util.h"
 #include "gpu_regs.h"
 #include "graphics.h"
-#include "hoenn_menu.h"
+#include "galar_menu.h"
 #include "international_string_util.h"
 #include "item.h"
 #include "item_menu.h"
@@ -186,8 +186,11 @@ struct PartyMenuInternal
     u32 spriteIdCancelPokeball:7;
     u32 messageId:14;
     u8 windowId[3];
-    u8 rosterHeader;
-    u8 rosterTypes;
+    u8 rosterWindow;
+    u8 rosterSprite;
+    u8 rosterSlot;
+    u8 rosterAction;
+    bool8 rosterDirty;
     u8 actions[8];
     u8 numActions;
     // In vanilla Emerald, only the first 0xB0 hwords (0x160 bytes) are actually used.
@@ -552,8 +555,11 @@ static void InitPartyMenu(enum PartyMenuType menuType, enum PartyMenuLayout layo
             sPartyMenuInternal->data[i] = 0;
         for (i = 0; i < ARRAY_COUNT(sPartyMenuInternal->windowId); i++)
             sPartyMenuInternal->windowId[i] = WINDOW_NONE;
-        sPartyMenuInternal->rosterHeader = WINDOW_NONE;
-        sPartyMenuInternal->rosterTypes = WINDOW_NONE;
+        sPartyMenuInternal->rosterWindow = WINDOW_NONE;
+        sPartyMenuInternal->rosterSprite = SPRITE_NONE;
+        sPartyMenuInternal->rosterSlot = PARTY_SIZE + 2;
+        sPartyMenuInternal->rosterAction = 0xFF;
+        sPartyMenuInternal->rosterDirty = TRUE;
 
         if (!keepCursorPos)
         {
@@ -591,6 +597,9 @@ static void LoadBattlePartyCurrentOrderForLayout(void)
 static void RefreshPartyMenu(void) //Refreshes the party menu without restarting tasks
 {
     u16 i;
+    GalarFreePortrait(&sPartyMenuInternal->rosterSprite);
+    sPartyMenuInternal->rosterSlot = PARTY_SIZE + 2;
+    sPartyMenuInternal->rosterDirty = TRUE;
     for (i = 0; i < ARRAY_COUNT(sPartyMenuInternal->data); i++)
         sPartyMenuInternal->data[i] = 0;
     for (i = 0; i < ARRAY_COUNT(sPartyMenuInternal->windowId); i++)
@@ -601,11 +610,19 @@ static void RefreshPartyMenu(void) //Refreshes the party menu without restarting
     SetMainCallback2(CB2_ReloadPartyMenu);
 }
 
+static void UpdateGalarRoster(void);
+
 static void CB2_UpdatePartyMenu(void)
 {
     RunTasks();
     AnimateSprites();
-    BuildOamBuffer();
+    if (sPartyMenuInternal != NULL && sPartyMenuInternal->rosterWindow != WINDOW_NONE)
+    {
+        UpdateGalarRoster();
+        GalarBuildOam(sPartyMenuInternal->windowId[0] == WINDOW_NONE ? sPartyMenuInternal->rosterSprite : SPRITE_NONE, SPRITE_NONE);
+    }
+    else
+        BuildOamBuffer();
     DoScheduledBgTilemapCopiesToVram();
     UpdatePaletteFade();
 }
@@ -962,7 +979,11 @@ static void PartyPaletteBufferCopy(u8 palNum)
 static void FreePartyPointers(void)
 {
     if (sPartyMenuInternal)
+    {
+        GalarFreePortrait(&sPartyMenuInternal->rosterSprite);
         Free(sPartyMenuInternal);
+        sPartyMenuInternal = NULL;
+    }
     if (sPartyBgTilemapBuffer)
         Free(sPartyBgTilemapBuffer);
     if (sPartyBgGfxTilemap)
@@ -1004,6 +1025,7 @@ static void LoadPartyMenuBoxes(enum PartyMenuLayout layout)
 
 static void RenderPartyMenuBox(u8 slot)
 {
+    sPartyMenuInternal->rosterDirty = TRUE;
     if (gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_FULL_SHOWCASE && gPartyMenu.layout == PARTY_LAYOUT_MULTI_FULL_SHOWCASE_PARTNER)
     {
         DisplayPartyPokemonDataForMultiBattle(slot);
@@ -1332,50 +1354,88 @@ static void CreateCancelConfirmPokeballSprites(void)
     }
 }
 
-#define ROSTER_PALETTE 11
-#define ROSTER_FIRST_TYPE_COLOR 14  // Last two colors in this bank follow the selected Pokémon.
-
-static void DrawRosterTypes(u8 slot)
+static void UpdateGalarRoster(void)
 {
-    u8 window = sPartyMenuInternal->rosterTypes;
-    if (window == WINDOW_NONE)
+    struct PartyMenuInternal *menu = sPartyMenuInternal;
+    u8 win = menu->rosterWindow;
+    u8 slot = (gPartyMenu.action == PARTY_ACTION_SWITCH || gPartyMenu.action == PARTY_ACTION_SOFTBOILED)
+            ? gPartyMenu.slotId2 : gPartyMenu.slotId;
+    if (!menu->rosterDirty && slot == menu->rosterSlot && menu->rosterAction == gPartyMenu.action)
         return;
-    FillWindowPixelBuffer(window, PIXEL_FILL(PANEL_CLEAR));
-    if (slot < PARTY_SIZE)
+    menu->rosterDirty = FALSE;
+    menu->rosterAction = gPartyMenu.action;
+    GalarBackground(win, GA_PARTY);
+    u8 buf[64], *end;
+    end = ConvertIntToDecimalStringN(buf, gPartiesCount[B_TRAINER_PLAYER], STR_CONV_MODE_LEFT_ALIGN, 1);
+    StringCopy(end, COMPOUND_STRING("/6"));
+    GalarRight(win, FONT_SMALL, buf, 232, 1, GA_PAPER);
+    for (int i = 0; i < gPartiesCount[B_TRAINER_PLAYER]; i++)
+    {
+        struct Pokemon *mon = GetPartyMonFromPartyMenuId(i);
+        int y = 18 + i * 20;
+        bool32 selected = slot == i;
+        u8 ink = selected ? GA_WHITE : GA_INK;
+        if (selected)
+            GalarSlant(win, 0, y, 147, 19, 6, GA_INK);
+        else
+            FillWindowPixelRect(win, GA_RULE, 7, y + 19, 135, 1);
+        if (gPartyMenu.action == PARTY_ACTION_SWITCH && i == gPartyMenu.slotId)
+            FillWindowPixelRect(win, GA_ROSE, 2, y + 4, 3, 11);
+        GetMonNickname(mon, buf);
+        GalarText(win, GetFontIdToFit(buf, FONT_NORMAL, 0, 80), buf, 8, y, ink);
+        if (GetMonData(mon, MON_DATA_IS_EGG))
+            continue;
+        end = StringCopy(buf, COMPOUND_STRING("Lv."));
+        ConvertIntToDecimalStringN(end, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
+        GalarRight(win, FONT_SMALL, buf, 142, y, ink);
+        int hp = GetMonData(mon, MON_DATA_HP), maxHP = GetMonData(mon, MON_DATA_MAX_HP);
+        FillWindowPixelRect(win, selected ? GA_SLATE : GA_GRID, 8, y + 15, 71, 3);
+        if (hp && maxHP)
+            FillWindowPixelRect(win, hp * 5 <= maxHP ? GA_ROSE : hp * 2 <= maxHP ? GA_GOLD : GA_MINT,
+                                8, y + 15, max(1, 71 * hp / maxHP), 3);
+        const u8 *status = GalarStatus(mon);
+        GalarText(win, FONT_SMALL, status, 86, y, selected ? GA_GOLD : GA_WINE);
+    }
+    if (slot < gPartiesCount[B_TRAINER_PLAYER])
     {
         struct Pokemon *mon = GetPartyMonFromPartyMenuId(slot);
         enum Species species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
-        if (species != SPECIES_NONE && species != SPECIES_EGG)
+        if (species != SPECIES_EGG)
         {
-            static const u8 caption[] = {PANEL_CLEAR, PANEL_MINT, PANEL_CLEAR};
-            static const u8 chipText[] = {PANEL_CLEAR, PANEL_INK, PANEL_CLEAR};
-            AddTextPrinterParameterized3(window, FONT_SMALL, 1, 1, caption, TEXT_SKIP_DRAW, COMPOUND_STRING("属性"));
-            enum Type first = GetSpeciesType(species, 0);
-            enum Type second = GetSpeciesType(species, 1);
-            for (u32 i = 0; i < (first == second ? 1 : 2); i++)
-            {
-                enum Type type = i == 0 ? first : second;
-                u32 x = 1 + i * 36;
-                u32 left = GetStringCenterAlignXOffset(FONT_SMALL, gTypesInfo[type].name, 30);
-                LoadPalette(&gTypesInfo[type].teraTypeRGBValue,
-                            BG_PLTT_ID(ROSTER_PALETTE) + ROSTER_FIRST_TYPE_COLOR + i, PLTT_SIZEOF(1));
-                FillWindowPixelRect(window, PANEL_PALE, x, 17, 33, 14);
-                FillWindowPixelRect(window, ROSTER_FIRST_TYPE_COLOR + i, x, 17, 3, 14);
-                AddTextPrinterParameterized3(window, FONT_SMALL, x + 3 + left, 16, chipText, TEXT_SKIP_DRAW, gTypesInfo[type].name);
-            }
+            enum Type a = GetSpeciesType(species, 0), b = GetSpeciesType(species, 1);
+            const u8 *one = gTypesInfo[a].name, *two = gTypesInfo[b].name;
+            GalarSlant(win, 156, 96, 78, 16, 4, GA_INK);
+            end = StringCopy(buf, one);
+            if (a != b) { end = StringCopy(end, COMPOUND_STRING(" / ")); StringCopy(end, two); }
+            GalarText(win, FONT_SMALL, buf, 195 - GetStringWidth(FONT_SMALL, buf, 0)/2, 97, GA_WHITE);
+            end = ConvertIntToDecimalStringN(buf, GetMonData(mon, MON_DATA_HP), STR_CONV_MODE_LEFT_ALIGN, 3);
+            *end++ = CHAR_SLASH;
+            ConvertIntToDecimalStringN(end, GetMonData(mon, MON_DATA_MAX_HP), STR_CONV_MODE_LEFT_ALIGN, 3);
+            GalarText(win, FONT_NORMAL, buf, 195 - GetStringWidth(FONT_NORMAL, buf, 0)/2, 116, GA_INK);
         }
     }
-    PutWindowTilemap(window);
-    CopyWindowToVram(window, COPYWIN_GFX);
-    ScheduleBgCopyTilemapToVram(0);
+    else
+    {
+        GalarSlant(win, 177, 139, 55, 20, 4, GA_WINE);
+        GalarText(win, FONT_SMALL, COMPOUND_STRING("B 返回"), 193, 142, GA_WHITE);
+    }
+    if (slot != menu->rosterSlot || menu->rosterSprite == SPRITE_NONE)
+    {
+        GalarFreePortrait(&menu->rosterSprite);
+        if (slot < gPartiesCount[B_TRAINER_PLAYER])
+            menu->rosterSprite = GalarPortrait(GetPartyMonFromPartyMenuId(slot), 63, 194, 59);
+    }
+    menu->rosterSlot = slot;
+    PutWindowTilemap(win);
+    CopyWindowToVram(win, COPYWIN_FULL);
+    ShowBg(3);
 }
 
 void AnimatePartySlot(u8 slot, u8 animNum)
 {
     u8 spriteId;
 
-    if (animNum != 0)
-        DrawRosterTypes(slot);
+    sPartyMenuInternal->rosterDirty = TRUE;
     switch (slot)
     {
     default:
@@ -2425,22 +2485,10 @@ static void InitPartyMenuWindows(enum PartyMenuLayout layout)
         InitWindows(sSinglePartyMenuWindowTemplate);
         break;
     }
-    if (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && layout == PARTY_LAYOUT_SINGLE
-     && gPartyMenu.action == PARTY_ACTION_CHOOSE_MON)
+    if (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && layout == PARTY_LAYOUT_SINGLE)
     {
-        // The background uses tiles 0..61. The standard frame starts at 0x4F.
-        static const struct WindowTemplate header = {
-            .bg = 0, .tilemapLeft = 1, .tilemapTop = 0, .width = 8, .height = 2,
-            .paletteNum = ROSTER_PALETTE, .baseBlock = 0x3E,
-        };
-        // Beyond the item and mail action windows, within the BG's 1024 tiles.
-        static const struct WindowTemplate types = {
-            .bg = 0, .tilemapLeft = 1, .tilemapTop = 11, .width = 9, .height = 4,
-            .paletteNum = ROSTER_PALETTE, .baseBlock = 0x3D3,
-        };
-        sPartyMenuInternal->rosterHeader = AddWindow(&header);
-        if (sPartyMenuInternal->rosterHeader != WINDOW_NONE)
-            sPartyMenuInternal->rosterTypes = AddWindow(&types);
+        static const struct WindowTemplate roster = {.bg = 3, .width = 30, .height = 20, .paletteNum = 11};
+        sPartyMenuInternal->rosterWindow = AddWindow(&roster);
     }
     LoadPartyMenuWindows();
 }
@@ -2454,23 +2502,10 @@ static void LoadPartyMenuWindows(void)
     LoadUserWindowBorderGfx(0, 0x4F, BG_PLTT_ID(13));
     LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(14), PLTT_SIZE_4BPP);
     LoadPalette(gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
-    if (sPartyMenuInternal->rosterHeader != WINDOW_NONE)
+    if (sPartyMenuInternal->rosterWindow != WINDOW_NONE)
     {
-        static const u8 title[] = {PANEL_CLEAR, PANEL_WHITE, PANEL_CLEAR};
-        static const u8 total[] = {PANEL_CLEAR, PANEL_GOLD, PANEL_CLEAR};
-        u8 window = sPartyMenuInternal->rosterHeader;
-        u8 count[8];
-        u8 *end = ConvertIntToDecimalStringN(count, gPartiesCount[B_TRAINER_PLAYER], STR_CONV_MODE_LEFT_ALIGN, 1);
-        *end++ = CHAR_SLASH;
-        ConvertIntToDecimalStringN(end, PARTY_SIZE, STR_CONV_MODE_LEFT_ALIGN, 1);
-        LoadPalette(gHoennMenuPalette, BG_PLTT_ID(ROSTER_PALETTE), PLTT_SIZE_4BPP);
-        FillWindowPixelBuffer(window, PIXEL_FILL(PANEL_CLEAR));
-        FillWindowPixelRect(window, PANEL_MINT, 0, 4, 2, 9);
-        AddTextPrinterParameterized3(window, FONT_SMALL, 6, 2, title, TEXT_SKIP_DRAW, COMPOUND_STRING("随行队伍"));
-        AddTextPrinterParameterized3(window, FONT_SMALL, GetStringRightAlignXOffset(FONT_SMALL, count, WindowWidthPx(window)), 2, total, TEXT_SKIP_DRAW, count);
-        PutWindowTilemap(window);
-        CopyWindowToVram(window, COPYWIN_GFX);
-        ScheduleBgCopyTilemapToVram(0);
+        GalarLoadPalette(11);
+        GalarStylePopups(13, 14);
     }
 }
 
@@ -2903,12 +2938,12 @@ void DisplayPartyMenuStdMessage(u32 stringId)
                 stringId = PARTY_MSG_NO_POKEMON;
         }
         StringExpandPlaceholders(gStringVar4, sActionStringTable[stringId]);
-        if (sPartyMenuInternal->rosterHeader != WINDOW_NONE)
+        if (sPartyMenuInternal->rosterWindow != WINDOW_NONE)
         {
-            static const u8 colors[] = {PANEL_CLEAR, PANEL_WHITE, PANEL_CLEAR};
-            SetWindowAttribute(*windowPtr, WINDOW_PALETTE_NUM, ROSTER_PALETTE);
-            FillWindowPixelBuffer(*windowPtr, PIXEL_FILL(PANEL_HEADER));
-            FillWindowPixelRect(*windowPtr, PANEL_MINT, 0, 2, 2, 12);
+            static const u8 colors[] = {GA_CLEAR, GA_WHITE, GA_CLEAR};
+            SetWindowAttribute(*windowPtr, WINDOW_PALETTE_NUM, 11);
+            FillWindowPixelBuffer(*windowPtr, PIXEL_FILL(GA_INK));
+            FillWindowPixelRect(*windowPtr, GA_ROSE, 0, 2, 2, 12);
             u8 font = GetFontIdToFit(gStringVar4, FONT_NORMAL, 0, WindowWidthPx(*windowPtr) - 5);
             AddTextPrinterParameterized3(*windowPtr, font, 5, 1, colors, TEXT_SKIP_DRAW, gStringVar4);
             PutWindowTilemap(*windowPtr);

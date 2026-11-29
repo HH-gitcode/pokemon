@@ -1,4 +1,5 @@
 #include "global.h"
+#include "galar_menu.h"
 #include "item_menu.h"
 #include "battle.h"
 #include "battle_controllers.h"
@@ -267,6 +268,8 @@ static const struct BgTemplate sBgTemplates_ItemMenu[] =
         .priority = 2,
         .baseTile = 0,
     },
+    { .bg = 3, .charBaseIndex = 1, .mapBaseIndex = 26, .priority = 0 },
+
 };
 
 static const struct ListMenuTemplate sItemListMenu =
@@ -586,6 +589,81 @@ static EWRAM_DATA struct ListBuffer2 *sListBuffer2 = 0;
 EWRAM_DATA enum Item gSpecialVar_ItemId = 0;
 static EWRAM_DATA struct TempWallyBag *sTempWallyBag = 0;
 
+static EWRAM_DATA u8 sGalarBagWindow = 0;
+static EWRAM_DATA bool8 sGalarBagDirty = FALSE;
+
+static u8 VisibleBagRows(void)
+{
+    return gBagMenu != NULL && sGalarBagWindow != WINDOW_NONE ? 6 : MAX_ITEMS_SHOWN;
+}
+
+static void DrawGalarBag(void)
+{
+    static const u8 *const tabs[POCKETS_COUNT] = {
+        [POCKET_ITEMS] = COMPOUND_STRING("道具"), [POCKET_POKE_BALLS] = COMPOUND_STRING("精灵球"),
+        [POCKET_TM_HM] = COMPOUND_STRING("招式机"), [POCKET_BERRIES] = COMPOUND_STRING("树果"),
+        [POCKET_KEY_ITEMS] = COMPOUND_STRING("重要物品"),
+    };
+    u8 win = sGalarBagWindow;
+    enum Pocket pocket = gBagPosition.pocket;
+    int top = gBagPosition.scrollPosition[pocket];
+    int selected = top + gBagPosition.cursorPosition[pocket];
+    int count = gBagMenu->numItemStacks[pocket];
+    bool32 swapping = gBagMenu->toSwapPos != NOT_SWAPPING;
+    u8 text[160];
+    GalarBackground(win, GA_BAG);
+    for (int i = 0; i < POCKETS_COUNT; i++)
+    {
+        if (i == pocket)
+            GalarSlant(win, i * 47, 2, 44, 19, 4, GA_ROSE);
+        GalarText(win, FONT_SMALL, tabs[i], 24 + i*47 - GetStringWidth(FONT_SMALL,tabs[i],0)/2,
+                  5, i == pocket ? GA_INK : GA_WHITE);
+    }
+    for (int row = 0; row < 6 && top + row < count; row++)
+    {
+        int pos = top + row, y = 25 + 14 * row;
+        bool32 active = selected == pos;
+        u8 color = active ? GA_WHITE : GA_INK;
+        if (active)
+            GalarSlant(win, 3, y, 224, 14, 5, GA_INK);
+        if (swapping && pos == gBagMenu->toSwapPos)
+            FillWindowPixelRect(win, GA_ROSE, 7, y + 2, 3, 10);
+        if (sListBuffer1->subBuffers[pos].id == LIST_CANCEL)
+        {
+            GalarText(win, FONT_NORMAL, gText_CloseBag, 14, y-1, color);
+            continue;
+        }
+        struct ItemSlot slot = GetBagItemIdAndQuantity(pocket,pos);
+        GalarText(win, FONT_NORMAL, sListBuffer1->subBuffers[pos].name, 14, y-1, color);
+        if (pocket != POCKET_KEY_ITEMS && !GetItemImportance(slot.itemId))
+        {
+            text[0] = CHAR_MULT_SIGN;
+            ConvertIntToDecimalStringN(text+1, slot.quantity, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);
+            GalarRight(win, FONT_SMALL, text, 220, y, color);
+        }
+        else if (gSaveBlock1Ptr->registeredItem == slot.itemId)
+            GalarRight(win, FONT_SMALL, COMPOUND_STRING("已登录"), 220, y, active ? GA_GOLD : GA_WINE);
+    }
+    if (count > 6)
+    {
+        int track = 78, thumb = max(5, track*6/count);
+        FillWindowPixelRect(win, GA_RULE, 235, 27, 2, track);
+        FillWindowPixelRect(win, GA_ROSE, 235, 27 + top*(track-thumb)/(count-6), 2, thumb);
+    }
+    const u8 *description;
+    if (swapping)
+        description = COMPOUND_STRING("选择新位置，按A移动，按B取消。");
+    else if (selected >= count || sListBuffer1->subBuffers[selected].id == LIST_CANCEL)
+        description = COMPOUND_STRING("合上背包，回到上一个画面。");
+    else
+        description = GetItemDescription(GetBagItemId(pocket, selected));
+    GalarParagraph(win, description, 45, 114, 189, 43, GA_INK);
+    PutWindowTilemap(win);
+    CopyWindowToVram(win, COPYWIN_FULL);
+    ShowBg(3);
+    sGalarBagDirty = FALSE;
+}
+
 void ResetBagScrollPositions(void)
 {
     gBagPosition.pocket = POCKET_ITEMS;
@@ -660,6 +738,7 @@ void QuizLadyOpenBagMenu(void)
 
 void GoToBagMenu(u8 location, u8 pocket, MainCallback exitCallback)
 {
+    sGalarBagWindow = WINDOW_NONE;
     gBagMenu = AllocZeroed(sizeof(*gBagMenu));
     if (gBagMenu == NULL)
     {
@@ -693,7 +772,23 @@ void CB2_BagMenuRun(void)
 {
     RunTasks();
     AnimateSprites();
-    BuildOamBuffer();
+    if (sGalarBagWindow != WINDOW_NONE && gBagMenu != NULL)
+    {
+        if (sGalarBagDirty)
+            DrawGalarBag();
+        u8 id = gBagMenu->spriteIds[(gBagMenu->itemIconSlot ^ 1) + ITEMMENUSPRITE_ITEM];
+        if (gBagMenu->windowIds[ITEMWIN_MESSAGE] != WINDOW_NONE)
+            id = SPRITE_NONE;
+        if (id < MAX_SPRITES)
+        {
+            gSprites[id].x = 0; gSprites[id].y = 0;
+            gSprites[id].x2 = 21; gSprites[id].y2 = 136;
+            gSprites[id].oam.priority = 0;
+        }
+        GalarBuildOam(id, SPRITE_NONE);
+    }
+    else
+        BuildOamBuffer();
     DoScheduledBgTilemapCopiesToVram();
     UpdatePaletteFade();
 }
@@ -769,6 +864,13 @@ static bool8 SetupBagMenu(void)
         break;
     case 9:
         LoadBagMenuTextWindows();
+        if (gBagPosition.location == ITEMMENULOCATION_FIELD || gBagPosition.location == ITEMMENULOCATION_PARTY)
+        {
+            static const struct WindowTemplate panel = {.bg = 3, .width = 30, .height = 20, .paletteNum = 10, .baseBlock = 192};
+            sGalarBagWindow = AddWindow(&panel);
+            GalarLoadPalette(10);
+            GalarStylePopups(14, 13);
+        }
         gMain.state++;
         break;
     case 10:
@@ -816,6 +918,8 @@ static bool8 SetupBagMenu(void)
         gMain.state++;
         break;
     case 19:
+        if (sGalarBagWindow != WINDOW_NONE)
+            DrawGalarBag();
         BlendPalettes(PALETTES_ALL, 16, 0);
         gMain.state++;
         break;
@@ -977,6 +1081,7 @@ static void GetItemNameFromPocket(u8 *dest, enum Item itemId)
 
 static void BagMenu_MoveCursorCallback(s32 itemIndex, bool8 onInit, struct ListMenu *list)
 {
+    sGalarBagDirty = TRUE;
     const struct WindowTemplate *window = &sDefaultBagWindows[WIN_ITEM_LIST];
     FillBgTilemapBufferRect_Palette0(2, BAG_TILE_PAPER, window->tilemapLeft, window->tilemapTop,
                                       window->width, window->height);
@@ -1131,6 +1236,8 @@ static void FreeBagMenu(void)
     Free(sListBuffer1);
     FreeAllWindowBuffers();
     Free(gBagMenu);
+    gBagMenu = NULL;
+    sGalarBagWindow = WINDOW_NONE;
 }
 
 void Task_FadeAndCloseBagMenu(u8 taskId)
@@ -1203,8 +1310,8 @@ void UpdatePocketItemList(enum Pocket pocketId)
     if (!gBagMenu->hideCloseBagText)
         gBagMenu->numItemStacks[pocketId]++;
 
-    if (gBagMenu->numItemStacks[pocketId] > MAX_ITEMS_SHOWN)
-        gBagMenu->numShownItems[pocketId] = MAX_ITEMS_SHOWN;
+    if (gBagMenu->numItemStacks[pocketId] > VisibleBagRows())
+        gBagMenu->numShownItems[pocketId] = VisibleBagRows();
     else
         gBagMenu->numShownItems[pocketId] = gBagMenu->numItemStacks[pocketId];
 }
@@ -1232,7 +1339,7 @@ static void InitPocketScrollPositions(void)
 {
     u8 i;
     for (i = 0; i < POCKETS_COUNT; i++)
-        SetCursorScrollWithinListBounds(&gBagPosition.scrollPosition[i], &gBagPosition.cursorPosition[i], gBagMenu->numShownItems[i], gBagMenu->numItemStacks[i], MAX_ITEMS_SHOWN);
+        SetCursorScrollWithinListBounds(&gBagPosition.scrollPosition[i], &gBagPosition.cursorPosition[i], gBagMenu->numShownItems[i], gBagMenu->numItemStacks[i], VisibleBagRows());
 }
 
 u8 GetItemListPosition(u8 pocketId)
@@ -1540,6 +1647,7 @@ static bool8 CanSwapItems(void)
 
 static void StartItemSwap(u8 taskId)
 {
+    sGalarBagDirty = TRUE;
     s16 *data = gTasks[taskId].data;
 
     ListMenuSetTemplateField(tListTaskId, LISTFIELD_CURSORKIND, CURSOR_INVISIBLE);

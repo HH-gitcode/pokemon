@@ -27,6 +27,8 @@ static const struct BgTemplate sPartyMenuBgTemplates[] =
         .priority = 0,
         .baseTile = 0
     },
+    { .bg = 3, .charBaseIndex = 2, .mapBaseIndex = 26, .priority = 0 },
+
 };
 
 static const struct PartyMenuBoxInfoRects sPartyBoxInfoRects[] =

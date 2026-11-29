@@ -1,4 +1,5 @@
 #include "global.h"
+#include "galar_menu.h"
 #include "main.h"
 #include "battle.h"
 #include "battle_anim.h"
@@ -188,6 +189,9 @@ static EWRAM_DATA struct PokemonSummaryScreenData
     s16 switchCounter; // Used for various switch statement cases that decompress/load graphics or Pokémon data
     u8 unk_filler4[6];
     u8 categoryIconSpriteId;
+    u8 galarWindow, galarSprite, drawnMon, drawnPage, drawnMode, drawnMove, drawnSelection;
+    bool8 galarVisible, recordsPage;
+    u16 galarMap[32 * 32];
 } *sMonSummaryScreen = NULL;
 
 EWRAM_DATA u8 gLastViewedMonIndex = 0;
@@ -343,7 +347,7 @@ static const struct BgTemplate sBgTemplates[] =
     {
         .bg = 0,
         .charBaseIndex = 0,
-        .mapBaseIndex = 31,
+        .mapBaseIndex = 21,
         .screenSize = 0,
         .paletteMode = 0,
         .priority = 0,
@@ -351,8 +355,8 @@ static const struct BgTemplate sBgTemplates[] =
     },
     {
         .bg = 1,
-        .charBaseIndex = 2,
-        .mapBaseIndex = 27,
+        .charBaseIndex = 3,
+        .mapBaseIndex = 28,
         .screenSize = 1,
         .paletteMode = 0,
         .priority = 1,
@@ -360,8 +364,8 @@ static const struct BgTemplate sBgTemplates[] =
     },
     {
         .bg = 2,
-        .charBaseIndex = 2,
-        .mapBaseIndex = 25,
+        .charBaseIndex = 3,
+        .mapBaseIndex = 30,
         .screenSize = 1,
         .paletteMode = 0,
         .priority = 2,
@@ -369,8 +373,8 @@ static const struct BgTemplate sBgTemplates[] =
     },
     {
         .bg = 3,
-        .charBaseIndex = 2,
-        .mapBaseIndex = 29,
+        .charBaseIndex = 3,
+        .mapBaseIndex = 22,
         .screenSize = 1,
         .paletteMode = 0,
         .priority = 3,
@@ -579,7 +583,7 @@ static const struct WindowTemplate sSummaryTemplate[] =
         .width = 13,
         .height = 2,
         .paletteNum = 15,
-        .baseBlock = 800,
+        .baseBlock = 697,
     },
     [PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER] = {
         .bg = 0,
@@ -1196,6 +1200,10 @@ void ShowPokemonSummaryScreen(u8 mode, void *mons, u8 monIndex, u8 maxMonIndex, 
 {
     sMonSummaryScreen = AllocZeroed(sizeof(*sMonSummaryScreen));
     sMonSummaryScreen->mode = mode;
+    sMonSummaryScreen->galarWindow = WINDOW_NONE;
+    sMonSummaryScreen->galarSprite = SPRITE_NONE;
+    sMonSummaryScreen->drawnMon = 0xFF;
+    sMonSummaryScreen->drawnPage = 0xFF;
     if (monIndex == PC_MON_CHOSEN)
     {
         sMonSummaryScreen->monList.boxMons = GetBoxedMonPtr(gSpecialVar_MonBoxId, 0);
@@ -1265,11 +1273,18 @@ void ShowSelectMovePokemonSummaryScreen(struct Pokemon *mons, u8 monIndex, void 
     sMonSummaryScreen->newMove = newMove;
 }
 
+static void UpdateGalarSummary(void);
+
 static void MainCB2(void)
 {
     RunTasks();
     AnimateSprites();
-    BuildOamBuffer();
+    if (sMonSummaryScreen != NULL && sMonSummaryScreen->galarWindow != WINDOW_NONE)
+        UpdateGalarSummary();
+    if (sMonSummaryScreen != NULL && sMonSummaryScreen->galarVisible)
+        GalarBuildOam(sMonSummaryScreen->galarSprite, SPRITE_NONE);
+    else
+        BuildOamBuffer();
     DoScheduledBgTilemapCopiesToVram();
     UpdatePaletteFade();
 }
@@ -1398,6 +1413,19 @@ static bool8 LoadGraphics(void)
         gMain.state++;
         break;
     case 23:
+        if (sMonSummaryScreen->mode != SUMMARY_MODE_SELECT_MOVE && !gMain.inBattle
+         && !InBattleFactory() && !InSlateportBattleTent() && !IsInGamePartnerMon())
+        {
+            // Legacy text ends at tile 723. The 600-tile panel occupies 0x5b00..0xa5ff;
+            // screen maps 21..23 and 28..31 surround the original artwork in charblock 3.
+            static const struct WindowTemplate panel = {.bg = 3, .width = 30, .height = 20, .paletteNum = 10, .baseBlock = 216};
+            sMonSummaryScreen->galarWindow = AddWindow(&panel);
+            if (sMonSummaryScreen->galarWindow != WINDOW_NONE)
+            {
+                GalarLoadPalette(10);
+                UpdateGalarSummary();
+            }
+        }
         BlendPalettes(PALETTES_ALL, 16, 0);
         gMain.state++;
         break;
@@ -1635,8 +1663,10 @@ static void SetDefaultTilemaps(void)
 
 static void FreeSummaryScreen(void)
 {
+    GalarFreePortrait(&sMonSummaryScreen->galarSprite);
     FreeAllWindowBuffers();
     Free(sMonSummaryScreen);
+    sMonSummaryScreen = NULL;
 }
 
 static void BeginCloseSummaryScreen(u8 taskId)
@@ -1771,6 +1801,12 @@ static void Task_HandleInput(u8 taskId)
             StopPokemonAnimations();
             PlaySE(SE_SELECT);
             BeginCloseSummaryScreen(taskId);
+        }
+        else if (sMonSummaryScreen->galarVisible && sMonSummaryScreen->currPageIndex == PSS_PAGE_INFO && JOY_NEW(SELECT_BUTTON))
+        {
+            sMonSummaryScreen->recordsPage ^= 1;
+            sMonSummaryScreen->drawnPage = 0xFF;
+            PlaySE(SE_SELECT);
         }
         else if (DEBUG_POKEMON_SPRITE_VISUALIZER && JOY_NEW(SELECT_BUTTON) && !gMain.inBattle)
         {
@@ -4793,4 +4829,307 @@ static void CB2_ReturnToSummaryScreenFromNamingScreen(void)
 static void CB2_PssChangePokemonNickname(void)
 {
     ChangePokemonNicknameWithCallback(CB2_ReturnToSummaryScreenFromNamingScreen);
+}
+
+static void GalarMonHeader(u8 win)
+{
+    struct Pokemon *mon = &sMonSummaryScreen->currentMon;
+    u8 buf[64];
+    GetMonNickname(mon, buf);
+    u8 font = GetFontIdToFit(buf, FONT_NORMAL, 0, 61);
+    int width = GetStringWidth(font, buf, 0);
+    if (width > 61)
+        GalarParagraph(win, buf, 44, 0, 67, 28, GA_INK);
+    else
+        GalarText(win, font, buf, 46, 5, GA_INK);
+    u8 gender = GetMonGender(mon);
+    if (gender != MON_GENDERLESS)
+        GalarText(win, FONT_SMALL, gender == MON_MALE ? COMPOUND_STRING("♂") : COMPOUND_STRING("♀"),
+                  width < 38 ? 51 + width : 84, width < 38 ? 4 : 23, GA_INK);
+    u8 *end = StringCopy(buf, COMPOUND_STRING("Lv."));
+    ConvertIntToDecimalStringN(end, sMonSummaryScreen->summary.level, STR_CONV_MODE_LEFT_ALIGN, 3);
+    GalarText(win, FONT_NORMAL, buf, 46, 23, GA_INK);
+}
+
+static void DrawGalarSkills(u8 win)
+{
+    static const u8 *const labels[] = {
+        COMPOUND_STRING("体力"), COMPOUND_STRING("攻击"), COMPOUND_STRING("防御"),
+        COMPOUND_STRING("特攻"), COMPOUND_STRING("特防"), COMPOUND_STRING("速度"),
+    };
+    static const u8 stats[] = {STAT_HP, STAT_ATK, STAT_DEF, STAT_SPATK, STAT_SPDEF, STAT_SPEED};
+    struct PokeSummary *s = &sMonSummaryScreen->summary;
+    u8 mode = sMonSummaryScreen->skillsPageMode;
+    u16 values[] = {mode == SUMMARY_SKILLS_MODE_STATS ? s->maxHP : s->currentHP, s->atk, s->def, s->spatk, s->spdef, s->speed};
+    u16 limit = MAX_PER_STAT_IVS;
+    u8 accent = GA_MINT, edge = GA_SLATE;
+    GalarText(win, FONT_NORMAL, sSkillsModeNames[mode], 119, 10, GA_PAPER);
+    if (mode == SUMMARY_SKILLS_MODE_EVS)
+    {
+        limit = MAX_PER_STAT_EVS;
+        accent = GA_GOLD; edge = GA_AMBER;
+        u16 total = GetMonEVCount(&sMonSummaryScreen->currentMon);
+        GalarLargeNumber(win, total, 205, 10);
+        GalarRight(win, FONT_SMALL, COMPOUND_STRING("/510"), 233, 13, GA_PAPER);
+        FillWindowPixelRect(win, GA_SLATE, 119, 32, 113, 3);
+        if (total)
+            FillWindowPixelRect(win, GA_GOLD, 119, 32, min(113,113 * total / MAX_TOTAL_EVS), 3);
+    }
+    else
+    {
+        if (mode == SUMMARY_SKILLS_MODE_STATS)
+        {
+            u16 highest = 1;
+            for (u32 i = 0; i < ARRAY_COUNT(values); i++)
+                highest = max(highest, values[i]);
+            limit = ((highest + 49) / 50) * 50;
+            accent = GA_BLUE;
+        }
+        GalarText(win, FONT_SMALL, COMPOUND_STRING("刻度"), 177, 10, GA_RULE);
+        GalarNumber(win, limit, 232, 9, GA_WHITE);
+        FillWindowPixelRect(win, accent, 119, 32, 113, 3);
+    }
+    GalarRadar(win, values, limit, accent, edge);
+    for (u32 i = 0; i < ARRAY_COUNT(values); i++)
+    {
+        int top = 47 + 15 * i;
+        u8 labelColor = GA_INK;
+        if (mode != SUMMARY_SKILLS_MODE_STATS && values[i] == limit)
+        {
+            GalarSlant(win, 132, top, 99, 14, 3, GA_CREAM);
+            GalarSlant(win, 132, top, 3, 14, 3, accent);
+            GalarLine(win, 201, top+7, 204, top+4, edge);
+            GalarLine(win, 204, top+4, 207, top+7, edge);
+            GalarLine(win, 207, top+7, 204, top+10, edge);
+            GalarLine(win, 204, top+10, 201, top+7, edge);
+        }
+        else if (mode == SUMMARY_SKILLS_MODE_STATS && i > 0 && gNaturesInfo[s->mintNature].statUp != gNaturesInfo[s->mintNature].statDown)
+        {
+            if (stats[i] == gNaturesInfo[s->mintNature].statUp)
+                labelColor = GA_WINE;
+            if (stats[i] == gNaturesInfo[s->mintNature].statDown)
+                labelColor = GA_SLATE;
+        }
+        GalarText(win, FONT_NORMAL, labels[i], 142, top, labelColor);
+        if (i == 0 && mode == SUMMARY_SKILLS_MODE_STATS)
+        {
+            u8 buf[16], *end = ConvertIntToDecimalStringN(buf,s->currentHP,STR_CONV_MODE_LEFT_ALIGN,3);
+            *end++ = CHAR_SLASH;
+            ConvertIntToDecimalStringN(end,s->maxHP,STR_CONV_MODE_LEFT_ALIGN,3);
+            GalarRight(win,FONT_NORMAL,buf,229,top,GA_INK);
+        }
+        else
+            GalarNumber(win, values[i], 229, top, GA_INK);
+    }
+}
+
+static void PrintGalarInfo(u8 win)
+{
+    struct PokeSummary *s = &sMonSummaryScreen->summary;
+    u8 buf[96], *end;
+    GalarText(win,FONT_NORMAL,sMonSummaryScreen->recordsPage ? COMPOUND_STRING("训练记录") : COMPOUND_STRING("宝可梦资料"),119,3,GA_WHITE);
+    end = StringCopy(buf, COMPOUND_STRING("No."));
+    ConvertIntToDecimalStringN(end,SpeciesToNationalPokedexNum(s->species),STR_CONV_MODE_LEADING_ZEROS,4);
+    GalarText(win,FONT_SMALL,buf,119,23,GA_RULE);
+    GalarRight(win,FONT_SMALL,GetSpeciesName(s->species),233,23,GA_PAPER);
+    GalarText(win,FONT_SMALL,sMonSummaryScreen->recordsPage ? COMPOUND_STRING("SELECT 资料") : COMPOUND_STRING("SELECT 记录"),124,144,GA_WHITE);
+    if (sMonSummaryScreen->recordsPage)
+    {
+        GalarText(win,FONT_SMALL,COMPOUND_STRING("训练家"),6,45,GA_SLATE);
+        GalarText(win,FONT_NORMAL,s->OTName,42,44,GA_INK);
+        end = StringCopy(buf,COMPOUND_STRING("ID "));
+        ConvertIntToDecimalStringN(end,(u16)s->OTID,STR_CONV_MODE_LEADING_ZEROS,5);
+        GalarRight(win,FONT_SMALL,buf,232,45,GA_INK);
+        BufferMonTrainerMemo();
+        StripExtCtrlCodes(gStringVar4);
+        GalarParagraph(win,gStringVar4,6,61,228,40,GA_INK);
+        GalarText(win,FONT_SMALL,COMPOUND_STRING("经验值"),6,105,GA_SLATE);
+        GalarNumber(win,s->exp,110,104,GA_INK);
+        GalarText(win,FONT_SMALL,COMPOUND_STRING("升级所需"),123,105,GA_SLATE);
+        u32 next = s->level < MAX_LEVEL ? gExperienceTables[gSpeciesInfo[s->species].growthRate][s->level+1]-s->exp : 0;
+        GalarNumber(win,next,232,104,GA_INK);
+        GalarText(win,FONT_SMALL,COMPOUND_STRING("奖章"),6,124,GA_SLATE);
+        GalarNumber(win,s->ribbonCount,109,123,GA_INK);
+        if (ShouldShowRename())
+            GalarRight(win,FONT_SMALL,COMPOUND_STRING("A 改名"),232,124,GA_WINE);
+        return;
+    }
+    enum Type t1=GetSpeciesType(s->species,0), t2=GetSpeciesType(s->species,1);
+    end=StringCopy(buf,gTypesInfo[t1].name);
+    if(t1!=t2) {end=StringCopy(end,COMPOUND_STRING(" / ")); StringCopy(end,gTypesInfo[t2].name);}
+    GalarText(win,FONT_SMALL,COMPOUND_STRING("属性"),6,45,GA_SLATE);
+    GalarText(win,FONT_NORMAL,buf,35,44,GA_INK);
+    GalarText(win,FONT_SMALL,COMPOUND_STRING("太晶"),130,45,GA_SLATE);
+    GalarRight(win,FONT_NORMAL,gTypesInfo[s->teraType].name,232,44,GA_INK);
+    FillWindowPixelRect(win,GA_RULE,6,61,227,1);
+    GalarText(win,FONT_SMALL,COMPOUND_STRING("携带"),6,64,GA_SLATE);
+    GalarText(win,FONT_NORMAL,s->item ? GetItemName(s->item) : COMPOUND_STRING("无"),35,63,GA_INK);
+    GalarRight(win,FONT_SMALL,gNaturesInfo[s->nature].name,232,64,GA_WINE);
+    GalarSlant(win,5,84,39,15,3,GA_INK);
+    GalarText(win,FONT_SMALL,COMPOUND_STRING("特性"),13,84,GA_WHITE);
+    enum Ability ability=GetAbilityBySpecies(s->species,s->abilityNum);
+    GalarText(win,FONT_NORMAL,gAbilitiesInfo[ability].name,52,84,GA_INK);
+    GalarParagraph(win,gAbilitiesInfo[ability].description,7,103,224,39,GA_INK);
+}
+
+static void PrintGalarMoveDetails(u8 win, enum Move move, bool32 contest)
+{
+    static const u8 *const categories[] = {
+        [DAMAGE_CATEGORY_PHYSICAL] = COMPOUND_STRING("物理"),
+        [DAMAGE_CATEGORY_SPECIAL] = COMPOUND_STRING("特殊"),
+        [DAMAGE_CATEGORY_STATUS] = COMPOUND_STRING("变化"),
+    };
+    u32 first, second;
+    bool32 showFirst, showSecond;
+    const u8 *description;
+    if (contest)
+    {
+        u32 effect = GetMoveContestEffect(move);
+        first = gContestEffects[effect].appeal;
+        second = gContestEffects[effect].jam;
+        showFirst = first != 0xFF;
+        showSecond = second != 0xFF;
+        first /= 10;
+        second /= 10;
+        description = gContestEffects[effect].description;
+    }
+    else
+    {
+        first = GetMovePower(move);
+        second = GetMoveAccuracy(move);
+        showFirst = first > 1;
+        showSecond = second != 0;
+        description = GetMoveDescription(move);
+        GalarRight(win, FONT_SMALL, categories[GetMoveCategory(move)], 233, 4, GA_GOLD);
+    }
+    u8 buf[32];
+    u8 *end = showFirst ? ConvertIntToDecimalStringN(buf, first, STR_CONV_MODE_LEFT_ALIGN, 3) : StringCopy(buf, gText_ThreeDashes);
+    end = StringCopy(end, COMPOUND_STRING(" / "));
+    if (showSecond)
+        ConvertIntToDecimalStringN(end, second, STR_CONV_MODE_LEFT_ALIGN, 3);
+    else
+        StringCopy(end, gText_ThreeDashes);
+    GalarText(win, FONT_SMALL, contest ? COMPOUND_STRING("表现 / 妨碍") : COMPOUND_STRING("威力 / 命中"), 125, 47, GA_SLATE);
+    GalarText(win, FONT_NORMAL, buf, 126, 61, GA_INK);
+    GalarParagraph(win, description, 125, 80, 110, 61, GA_INK);
+}
+
+static void PrintGalarMoves(u8 win, u8 selection)
+{
+    static const u8 *const contests[] = {
+        COMPOUND_STRING("帅气"), COMPOUND_STRING("美丽"), COMPOUND_STRING("可爱"), COMPOUND_STRING("聪明"), COMPOUND_STRING("强壮"),
+    };
+    struct PokeSummary *s = &sMonSummaryScreen->summary;
+    bool32 contest = sMonSummaryScreen->currPageIndex == PSS_PAGE_CONTEST_MOVES;
+    bool32 switching = selection == 2;
+    int cursor = switching ? sMonSummaryScreen->secondMoveIndex : sMonSummaryScreen->firstMoveIndex;
+    const u8 *prompt = COMPOUND_STRING("招式 / PP");
+    if (selection)
+    {
+        prompt = switching ? COMPOUND_STRING("选择交换位置") : COMPOUND_STRING("查看招式说明");
+        FillWindowPixelRect(win, GA_INK, 0, 142, 194, 18);
+        GalarText(win, FONT_SMALL, COMPOUND_STRING("{DPAD_UPDOWN} 选招式"), 7, 144, GA_WHITE);
+        if (switching)
+            GalarText(win, FONT_SMALL, COMPOUND_STRING("A 确认"), 118, 144, GA_WHITE);
+        else if (!sMonSummaryScreen->lockMovesFlag && cursor < MAX_MON_MOVES && HasMoreThanOneMove())
+            GalarText(win, FONT_SMALL, COMPOUND_STRING("A 换位置"), 118, 144, GA_WHITE);
+    }
+    else
+        GalarText(win, FONT_SMALL, COMPOUND_STRING("A 查看招式"), 124, 144, GA_WHITE);
+    GalarText(win, FONT_NORMAL, contest ? COMPOUND_STRING("华丽招式") : COMPOUND_STRING("战斗招式"), 119, 3, GA_WHITE);
+    GalarText(win, FONT_SMALL, prompt, 119, 23, GA_RULE);
+    for (int i = 0; i < MAX_MON_MOVES; i++)
+    {
+        int y = 47 + i * (selection ? 17 : 23);
+        enum Move move = s->moves[i];
+        bool32 active = selection && i == cursor;
+        if (active)
+            GalarSlant(win, 3, y, 112, 16, 4, GA_INK);
+        else
+            FillWindowPixelRect(win, GA_RULE, 7, y + (selection ? 15 : 19), selection ? 104 : 222, 1);
+        if (switching && i == sMonSummaryScreen->firstMoveIndex)
+            FillWindowPixelRect(win, GA_ROSE, 4, y + 2, 3, 11);
+        GalarText(win, FONT_NORMAL, move == MOVE_NONE ? COMPOUND_STRING("-") : GetMoveName(move), 9, y, active ? GA_WHITE : GA_INK);
+        if (!selection && move != MOVE_NONE)
+        {
+            u8 buf[20];
+            u8 *end = ConvertIntToDecimalStringN(buf, s->pp[i], STR_CONV_MODE_LEFT_ALIGN, 2);
+            *end++ = CHAR_SLASH;
+            ConvertIntToDecimalStringN(end, CalculatePPWithBonus(move, s->ppBonuses, i), STR_CONV_MODE_LEFT_ALIGN, 2);
+            GalarRight(win, FONT_SMALL, buf, 231, y + 1, GA_INK);
+            GalarText(win, FONT_SMALL, contest ? contests[GetMoveContestCategory(move)] : gTypesInfo[GetMoveType(move)].name, 145, y + 1, GA_SLATE);
+        }
+    }
+    if (selection == 1)
+    {
+        if (cursor == MAX_MON_MOVES)
+            GalarSlant(win, 3, 117, 110, 15, 4, GA_INK);
+        GalarText(win, FONT_SMALL, COMPOUND_STRING("返回"), 10, 117, cursor == MAX_MON_MOVES ? GA_WHITE : GA_SLATE);
+    }
+    if (selection && cursor < MAX_MON_MOVES && s->moves[cursor] != MOVE_NONE)
+        PrintGalarMoveDetails(win, s->moves[cursor], contest);
+    if (!selection && ShouldShowMoveRelearner())
+        GalarRight(win, FONT_SMALL, COMPOUND_STRING("START 回忆"), 233, 24, GA_GOLD);
+}
+
+static void UpdateGalarSummary(void)
+{
+    struct PokemonSummaryScreenData *s=sMonSummaryScreen;
+    u8 win=s->galarWindow;
+    bool32 normal=FuncIsActiveTask(Task_HandleInput);
+    u8 selection=FuncIsActiveTask(Task_HandleInput_MoveSelect)?1:FuncIsActiveTask(Task_HandleInput_MovePositionSwitch)?2:0;
+    if (!normal && !selection && !FuncIsActiveTask(Task_HandleInputCantForgetHMsMoves))
+        return; // Keep the last complete frame while Emerald scrolls or fetches the next box slot.
+    if (s->summary.isEgg || (!normal && !selection))
+    {
+        if (s->galarVisible)
+        {
+            SetBgAttribute(3,BG_ATTR_CHARBASEINDEX,3);
+            SetBgAttribute(3,BG_ATTR_SCREENSIZE,1);
+            SetBgAttribute(3,BG_ATTR_PRIORITY,3);
+            SetBgTilemapBuffer(3,s->bgTilemapBuffers[PSS_PAGE_INFO][0]);
+            LimitEggSummaryPageDisplay();
+            ScheduleBgCopyTilemapToVram(3);
+            ShowBg(0);
+            GalarFreePortrait(&s->galarSprite);
+            s->galarVisible=FALSE;
+            s->drawnMon=0xFF;
+        }
+        return;
+    }
+    u8 cursor=selection==2?s->secondMoveIndex:s->firstMoveIndex;
+    if (s->galarVisible && s->drawnMon==s->curMonIndex && s->drawnPage==s->currPageIndex
+     && s->drawnMode==s->skillsPageMode && s->drawnSelection==selection && s->drawnMove==cursor)
+        return;
+    if (!s->galarVisible)
+    {
+        SetBgAttribute(3,BG_ATTR_CHARBASEINDEX,1);
+        SetBgAttribute(3,BG_ATTR_SCREENSIZE,0);
+        SetBgAttribute(3,BG_ATTR_PRIORITY,0);
+        SetBgTilemapBuffer(3,s->galarMap);
+        HideBg(0);
+        ShowBg(3);
+        s->galarVisible=TRUE;
+    }
+    ChangeBgX(3,0,BG_COORD_SET);
+    if (s->drawnMon!=s->curMonIndex)
+    {
+        GalarFreePortrait(&s->galarSprite);
+        s->galarSprite=GalarPortrait(&s->currentMon,43,24,22);
+    }
+    s->drawnMon=s->curMonIndex;
+    s->drawnPage=s->currPageIndex;
+    s->drawnMode=s->skillsPageMode;
+    s->drawnSelection=selection;
+    s->drawnMove=cursor;
+    GalarBackground(win,s->currPageIndex==PSS_PAGE_SKILLS?GA_SKILLS:GA_DETAIL);
+    GalarMonHeader(win);
+    if (s->currPageIndex==PSS_PAGE_SKILLS)
+        DrawGalarSkills(win);
+    else if (s->currPageIndex==PSS_PAGE_INFO)
+        PrintGalarInfo(win);
+    else
+        PrintGalarMoves(win,selection);
+    PutWindowTilemap(win);
+    CopyWindowToVram(win,COPYWIN_FULL);
 }
