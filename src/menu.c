@@ -390,10 +390,10 @@ void DisplayYesNoMenuWithDefault(u8 initialCursorPos)
     CreateYesNoMenu(&sYesNo_WindowTemplates, STD_WINDOW_BASE_TILE_NUM, STD_WINDOW_PALETTE_NUM, initialCursorPos);
 }
 
-u8 AddStartMenuWindow(u8 numActions)
+u8 AddStartMenuWindow(const struct WindowTemplate *template)
 {
     if (sStartMenuWindowId == WINDOW_NONE)
-        sStartMenuWindowId = AddWindowParameterized(0, 22, 1, 7, (numActions * 2) + 2, 15, 0x139);
+        sStartMenuWindowId = AddWindow(template);
     return sStartMenuWindowId;
 }
 
@@ -402,10 +402,13 @@ u8 GetStartMenuWindowId(void)
     return sStartMenuWindowId;
 }
 
-void RemoveStartMenuWindow(void)
+void RemoveStartMenuWindow(bool8 copyToVram)
 {
     if (sStartMenuWindowId != WINDOW_NONE)
     {
+        ClearWindowTilemap(sStartMenuWindowId);
+        if (copyToVram)
+            CopyWindowToVram(sStartMenuWindowId, COPYWIN_MAP);
         RemoveWindow(sStartMenuWindowId);
         sStartMenuWindowId = WINDOW_NONE;
     }

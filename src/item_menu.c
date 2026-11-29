@@ -67,6 +67,9 @@
 // Up to 8 item slots can be visible at a time
 #define MAX_ITEMS_SHOWN 8
 
+// First five tiles of graphics/bag/menu.png, used during selection and pocket transitions.
+enum { BAG_TILE_PAPER, BAG_TILE_SELECTION, BAG_TILE_COVER, BAG_TILE_TAB, BAG_TILE_ACTIVE_TAB };
+
 enum {
     SWITCH_POCKET_NONE,
     SWITCH_POCKET_LEFT,
@@ -280,7 +283,7 @@ static const struct ListMenuTemplate sItemListMenu =
     .upText_Y = 1,
     .cursorPal = 1,
     .fillValue = 0,
-    .cursorShadowPal = 3,
+    .cursorShadowPal = 0,
     .lettersSpacing = 0,
     .itemVerticalPadding = 0,
     .scrollMultiple = LIST_NO_MULTIPLE_SCROLL,
@@ -417,7 +420,7 @@ enum {
 static const u8 sFontColorTable[][3] = {
                             // bgColor, textColor, shadowColor
     [COLORID_NORMAL]      = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_LIGHT_GRAY},
-    [COLORID_POCKET_NAME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_RED},
+    [COLORID_POCKET_NAME] = {TEXT_COLOR_TRANSPARENT, 2,                     TEXT_COLOR_TRANSPARENT},
     [COLORID_GRAY_CURSOR] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_GRAY, TEXT_COLOR_GREEN},
     [COLORID_UNUSED]      = {TEXT_COLOR_DARK_GRAY,   TEXT_COLOR_WHITE,      TEXT_COLOR_LIGHT_GRAY},
     [COLORID_TMHM_INFO]   = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_5,  TEXT_DYNAMIC_COLOR_1}
@@ -974,6 +977,13 @@ static void GetItemNameFromPocket(u8 *dest, enum Item itemId)
 
 static void BagMenu_MoveCursorCallback(s32 itemIndex, bool8 onInit, struct ListMenu *list)
 {
+    const struct WindowTemplate *window = &sDefaultBagWindows[WIN_ITEM_LIST];
+    FillBgTilemapBufferRect_Palette0(2, BAG_TILE_PAPER, window->tilemapLeft, window->tilemapTop,
+                                      window->width, window->height);
+    if (gBagMenu->toSwapPos == NOT_SWAPPING)
+        FillBgTilemapBufferRect_Palette0(2, BAG_TILE_SELECTION, window->tilemapLeft,
+                                          window->tilemapTop + 2 * list->selectedRow, window->width, 2);
+    ScheduleBgCopyTilemapToVram(2);
     if (onInit != TRUE)
     {
         PlaySE(SE_SELECT);
@@ -1062,9 +1072,18 @@ static void BagMenu_PrintCursorAtPos(u8 y, u8 colorIndex)
 
 }
 
+static void SetBagArrowColors(u16 tag)
+{
+    static const u16 colors[] = {RGB2GBA(102, 191, 158), RGB2GBA(39, 91, 83)};
+    u32 palette = IndexOfSpritePaletteTag(tag);
+    if (palette != 0xFF)
+        LoadPalette(colors, OBJ_PLTT_ID(palette) + 1, sizeof(colors));
+}
+
 static void CreatePocketScrollArrowPair(void)
 {
     if (gBagMenu->pocketScrollArrowsTask == TASK_NONE)
+    {
         gBagMenu->pocketScrollArrowsTask = AddScrollIndicatorArrowPairParameterized(
             SCROLL_ARROW_UP,
             172,
@@ -1074,6 +1093,8 @@ static void CreatePocketScrollArrowPair(void)
             TAG_POCKET_SCROLL_ARROW,
             TAG_POCKET_SCROLL_ARROW,
             &gBagPosition.scrollPosition[gBagPosition.pocket]);
+        SetBagArrowColors(TAG_POCKET_SCROLL_ARROW);
+    }
 }
 
 void BagDestroyPocketScrollArrowPair(void)
@@ -1089,7 +1110,10 @@ void BagDestroyPocketScrollArrowPair(void)
 static void CreatePocketSwitchArrowPair(void)
 {
     if (gBagMenu->pocketSwitchDisabled != TRUE && gBagMenu->pocketSwitchArrowsTask == TASK_NONE)
+    {
         gBagMenu->pocketSwitchArrowsTask = AddScrollIndicatorArrowPair(&sBagScrollArrowsTemplate, &gBagPosition.pocketSwitchArrowPos);
+        SetBagArrowColors(TAG_BAG_SCROLL_ARROW);
+    }
 }
 
 static void DestroyPocketSwitchArrowPair(void)
@@ -1431,7 +1455,7 @@ static void SwitchBagPocket(u8 taskId, s16 deltaBagPocketId, bool16 skipEraseLis
     }
     DrawPocketIndicatorSquare(gBagPosition.pocket, FALSE);
     DrawPocketIndicatorSquare(newPocket, TRUE);
-    FillBgTilemapBufferRect_Palette0(2, 11, 14, 2, 15, 16);
+    FillBgTilemapBufferRect_Palette0(2, BAG_TILE_COVER, 14, 2, 15, 16);
     ScheduleBgCopyTilemapToVram(2);
     SetBagVisualPocketId(newPocket, TRUE);
     RemoveBagSprite(ITEMMENUSPRITE_BALL);
@@ -1490,16 +1514,13 @@ static void Task_SwitchBagPocket(u8 taskId)
 // When the pocket is switched this lighter background is redrawn row by row
 static void DrawItemListBgRow(u8 y)
 {
-    FillBgTilemapBufferRect_Palette0(2, 17, 14, y + 2, 15, 1);
+    FillBgTilemapBufferRect_Palette0(2, BAG_TILE_PAPER, 14, y + 2, 15, 1);
     ScheduleBgCopyTilemapToVram(2);
 }
 
 static void DrawPocketIndicatorSquare(u8 x, bool8 isCurrentPocket)
 {
-    if (!isCurrentPocket)
-        FillBgTilemapBufferRect_Palette0(2, 0x1017, x + 5, 3, 1, 1);
-    else
-        FillBgTilemapBufferRect_Palette0(2, 0x102B, x + 5, 3, 1, 1);
+    FillBgTilemapBufferRect_Palette0(2, isCurrentPocket ? BAG_TILE_ACTIVE_TAB : BAG_TILE_TAB, x + 5, 3, 1, 1);
     ScheduleBgCopyTilemapToVram(2);
 }
 

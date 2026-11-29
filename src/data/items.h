@@ -492,8 +492,7 @@ const struct ItemInfo gItemsInfo[] =
         .holdEffectParam = 20,
         .description = COMPOUND_STRING(
 			"喷雾式伤药。能让\n"
-			"宝可梦回复20H\n"
-			"P。"),
+			"宝可梦回复20HP。"),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HEALTH_RECOVERY,
         .type = ITEM_USE_PARTY_MENU,
@@ -512,8 +511,7 @@ const struct ItemInfo gItemsInfo[] =
         .holdEffectParam = 60,
         .description = COMPOUND_STRING(
 			"喷雾式伤药。能让\n"
-			"宝可梦回复60H\n"
-			"P。"),
+			"宝可梦回复60HP。"),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HEALTH_RECOVERY,
         .type = ITEM_USE_PARTY_MENU,
@@ -532,8 +530,7 @@ const struct ItemInfo gItemsInfo[] =
         .holdEffectParam = 120,
         .description = COMPOUND_STRING(
 			"喷雾式伤药。能让\n"
-			"宝可梦回复120\n"
-			"HP。"),
+			"宝可梦回复120HP。"),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HEALTH_RECOVERY,
         .type = ITEM_USE_PARTY_MENU,
@@ -552,8 +549,7 @@ const struct ItemInfo gItemsInfo[] =
         .holdEffectParam = 255,
         .description = COMPOUND_STRING(
 			"喷雾式伤药。能让\n"
-			"宝可梦回复所有H\n"
-			"P。"),
+			"宝可梦回复所有HP。"),
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HEALTH_RECOVERY,
         .type = ITEM_USE_PARTY_MENU,

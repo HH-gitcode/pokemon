@@ -18,11 +18,13 @@
 #include "frontier_pass.h"
 #include "frontier_util.h"
 #include "gpu_regs.h"
+#include "hoenn_menu.h"
 #include "international_string_util.h"
 #include "item_menu.h"
 #include "link.h"
 #include "load_save.h"
 #include "main.h"
+#include "map_name_popup.h"
 #include "menu.h"
 #include "new_game.h"
 #include "option_menu.h"
@@ -189,21 +191,41 @@ static const struct WindowTemplate sWindowTemplate_PyramidPeak = {
 
 static const u8 sText_MenuDebug[] = _("调试");
 
+// Two columns in the sheet provide the light and selected versions of each icon.
+enum { ICON_DEX, ICON_TEAM, ICON_BAG, ICON_NAV, ICON_CARD, ICON_SAVE, ICON_SETTINGS,
+       ICON_EXIT, ICON_RETIRE, ICON_REST, ICON_SEARCH, ICON_LOCATION, FIELD_ICON_COUNT };
+static const u8 sFieldMenuIcons[] = INCGFX_U8("graphics/interface/field_menu_icons.png", ".4bpp");
+const u16 gHoennMenuPalette[16] = INCGFX_U16("graphics/interface/field_menu_icons.png", ".gbapal");
+static const u8 sActionIcons[] = {
+    [MENU_ACTION_POKEDEX] = ICON_DEX,          [MENU_ACTION_POKEMON] = ICON_TEAM,
+    [MENU_ACTION_BAG] = ICON_BAG,              [MENU_ACTION_POKENAV] = ICON_NAV,
+    [MENU_ACTION_PLAYER] = ICON_CARD,          [MENU_ACTION_SAVE] = ICON_SAVE,
+    [MENU_ACTION_OPTION] = ICON_SETTINGS,      [MENU_ACTION_EXIT] = ICON_EXIT,
+    [MENU_ACTION_RETIRE_SAFARI] = ICON_RETIRE, [MENU_ACTION_PLAYER_LINK] = ICON_CARD,
+    [MENU_ACTION_REST_FRONTIER] = ICON_REST,   [MENU_ACTION_RETIRE_FRONTIER] = ICON_RETIRE,
+    [MENU_ACTION_PYRAMID_BAG] = ICON_BAG,      [MENU_ACTION_DEBUG] = ICON_SETTINGS,
+    [MENU_ACTION_DEXNAV] = ICON_SEARCH,
+};
+
+#define FIELD_MENU_WIDTH 13  // tiles
+#define FIELD_MENU_PALETTE 13 // Field tilesets occupy banks 0 through 12.
+#define FIELD_MENU_ROW_HEIGHT 16
+
 static const struct MenuAction sStartMenuItems[] =
 {
     [MENU_ACTION_POKEDEX]         = {gText_MenuPokedex, {.u8_void = StartMenuPokedexCallback}},
-    [MENU_ACTION_POKEMON]         = {gText_MenuPokemon, {.u8_void = StartMenuPokemonCallback}},
-    [MENU_ACTION_BAG]             = {gText_MenuBag,     {.u8_void = StartMenuBagCallback}},
+    [MENU_ACTION_POKEMON]         = {COMPOUND_STRING("队伍"), {.u8_void = StartMenuPokemonCallback}},
+    [MENU_ACTION_BAG]             = {COMPOUND_STRING("背包"), {.u8_void = StartMenuBagCallback}},
     [MENU_ACTION_POKENAV]         = {gText_MenuPokenav, {.u8_void = StartMenuPokeNavCallback}},
-    [MENU_ACTION_PLAYER]          = {gText_MenuPlayer,  {.u8_void = StartMenuPlayerNameCallback}},
-    [MENU_ACTION_SAVE]            = {gText_MenuSave,    {.u8_void = StartMenuSaveCallback}},
+    [MENU_ACTION_PLAYER]          = {COMPOUND_STRING("训练家卡"), {.u8_void = StartMenuPlayerNameCallback}},
+    [MENU_ACTION_SAVE]            = {COMPOUND_STRING("保存记录"), {.u8_void = StartMenuSaveCallback}},
     [MENU_ACTION_OPTION]          = {gText_MenuOption,  {.u8_void = StartMenuOptionCallback}},
-    [MENU_ACTION_EXIT]            = {gText_MenuExit,    {.u8_void = StartMenuExitCallback}},
+    [MENU_ACTION_EXIT]            = {COMPOUND_STRING("返回地图"), {.u8_void = StartMenuExitCallback}},
     [MENU_ACTION_RETIRE_SAFARI]   = {gText_MenuRetire,  {.u8_void = StartMenuSafariZoneRetireCallback}},
-    [MENU_ACTION_PLAYER_LINK]     = {gText_MenuPlayer,  {.u8_void = StartMenuLinkModePlayerNameCallback}},
+    [MENU_ACTION_PLAYER_LINK]     = {COMPOUND_STRING("训练家卡"), {.u8_void = StartMenuLinkModePlayerNameCallback}},
     [MENU_ACTION_REST_FRONTIER]   = {gText_MenuRest,    {.u8_void = StartMenuSaveCallback}},
     [MENU_ACTION_RETIRE_FRONTIER] = {gText_MenuRetire,  {.u8_void = StartMenuBattlePyramidRetireCallback}},
-    [MENU_ACTION_PYRAMID_BAG]     = {gText_MenuBag,     {.u8_void = StartMenuBattlePyramidBagCallback}},
+    [MENU_ACTION_PYRAMID_BAG]     = {COMPOUND_STRING("背包"), {.u8_void = StartMenuBattlePyramidBagCallback}},
     [MENU_ACTION_DEBUG]           = {sText_MenuDebug,   {.u8_void = StartMenuDebugCallback}},
     [MENU_ACTION_DEXNAV]          = {gText_MenuDexNav,  {.u8_void = StartMenuDexNavCallback}},
 };
@@ -480,35 +502,109 @@ static void RemoveExtraStartMenuWindows(void)
     }
 }
 
-static bool32 PrintStartMenuActions(s8 *pIndex, u32 count)
+static u8 FieldMenuHeaderHeight(void)
 {
-    s8 index = *pIndex;
+    // Nine entries still fit on a 160 px display with the compact header.
+    return sNumStartMenuActions > 8 ? 16 : 24;
+}
 
-    do
+static void DrawFieldMenuIcon(u8 window, u8 icon, bool32 selected, u8 x, u8 y)
+{
+    BlitBitmapRectToWindow(window, sFieldMenuIcons, (selected ? 16 : 0) + 2, icon * 16 + 2,
+                           32, FIELD_ICON_COUNT * 16, x, y, 12, 12);
+}
+
+static void OpenFieldMenuPanel(void)
+{
+    u32 header = FieldMenuHeaderHeight();
+    u32 height = header + FIELD_MENU_ROW_HEIGHT * sNumStartMenuActions;
+    u32 width = FIELD_MENU_WIDTH * 8;
+    struct WindowTemplate template = {
+        .bg = 0, .tilemapLeft = 16, .tilemapTop = (DISPLAY_HEIGHT - height) / 16,
+        .width = FIELD_MENU_WIDTH, .height = height / 8, .paletteNum = FIELD_MENU_PALETTE,
+        .baseBlock = 0x40, // After the Safari/Pyramid counters, before the field dialogue box.
+    };
+    u8 window = AddStartMenuWindow(&template);
+    u8 location[64];
+    static const u8 titleColors[] = {PANEL_CLEAR, PANEL_WHITE, PANEL_CLEAR};
+
+    LoadPalette(gHoennMenuPalette, BG_PLTT_ID(FIELD_MENU_PALETTE), PLTT_SIZE_4BPP);
+    FillWindowPixelBuffer(window, PIXEL_FILL(PANEL_CLEAR));
+    FillWindowPixelRect(window, PANEL_EDGE, 0, 2, width, height - 4);
+    FillWindowPixelRect(window, PANEL_EDGE, 2, 0, width - 4, height);
+    FillWindowPixelRect(window, PANEL_PAPER, 2, 2, width - 4, height - 4);
+    FillWindowPixelRect(window, PANEL_HEADER, 2, 2, width - 4, header - 2);
+    DrawFieldMenuIcon(window, ICON_LOCATION, FALSE, 7, 3);
+    GetPopUpMapName(location, &gMapHeader);
+    u8 font = GetFontIdToFit(location, FONT_NORMAL, 0, width - 26);
+    const u8 *title = location;
+    if (GetStringWidth(font, title, 0) > width - 26)
+        title = COMPOUND_STRING("冒险菜单");
+    AddTextPrinterParameterized3(window, font, 23, 1, titleColors, TEXT_SKIP_DRAW, title);
+    if (header == 24)
     {
-        if (sStartMenuItems[sCurrentStartMenuActions[index]].func.u8_void == StartMenuPlayerNameCallback)
+        for (u32 i = 0; i < NUM_BADGES; i++)
         {
-            PrintPlayerNameOnWindow(GetStartMenuWindowId(), sStartMenuItems[sCurrentStartMenuActions[index]].text, 8, (index << 4) + 9);
+            u8 color = FlagGet(FLAG_BADGE01_GET + i) ? PANEL_GOLD : PANEL_BADGE_EMPTY;
+            FillWindowPixelRect(window, color, 24 + i * 9, 18, 6, 3);
+            FillWindowPixelRect(window, color, 23 + i * 9, 19, 8, 1);
         }
-        else
-        {
-            StringExpandPlaceholders(gStringVar4, sStartMenuItems[sCurrentStartMenuActions[index]].text);
-            AddTextPrinterParameterized(GetStartMenuWindowId(), FONT_NORMAL, gStringVar4, 8, (index << 4) + 9, TEXT_SKIP_DRAW, NULL);
-        }
-
-        index++;
-        if (index >= sNumStartMenuActions)
-        {
-            *pIndex = index;
-            return TRUE;
-        }
-
-        count--;
     }
-    while (count != 0);
+    if (sStartMenuCursorPos >= sNumStartMenuActions)
+        sStartMenuCursorPos = 0;
+}
 
-    *pIndex = index;
-    return FALSE;
+static void DrawFieldMenuRow(u8 index)
+{
+    u8 window = GetStartMenuWindowId();
+    u8 action = sCurrentStartMenuActions[index];
+    u8 y = FieldMenuHeaderHeight() + index * FIELD_MENU_ROW_HEIGHT;
+    bool32 selected = index == sStartMenuCursorPos;
+    u32 width = FIELD_MENU_WIDTH * 8;
+    static const u8 normalColors[] = {PANEL_CLEAR, PANEL_INK, PANEL_CLEAR};
+    static const u8 focusColors[] = {PANEL_CLEAR, PANEL_WHITE, PANEL_CLEAR};
+    const u8 *label = sStartMenuItems[action].text;
+
+    if (action == MENU_ACTION_PLAYER && !InUnionRoom() && FlagGet(FLAG_SYS_FRONTIER_PASS))
+        label = COMPOUND_STRING("开拓通行证");
+    // Leave the exterior outline intact on the bottom row.
+    FillWindowPixelRect(window, PANEL_PAPER, 2, y, width - 4,
+                        index + 1 == sNumStartMenuActions ? 14 : FIELD_MENU_ROW_HEIGHT);
+    if (selected)
+    {
+        FillWindowPixelRect(window, PANEL_FOCUS, 3, y + 1, width - 6, 13);
+        FillWindowPixelRect(window, PANEL_GOLD, 3, y + 3, 2, 9);
+        for (u32 i = 0; i < 3; i++)
+            FillWindowPixelRect(window, PANEL_PALE, width - 11 + i, y + 5 + i, 2, 5 - 2 * i);
+    }
+    else if (action == MENU_ACTION_SAVE)
+        FillWindowPixelRect(window, PANEL_RULE, 7, y, width - 14, 1);
+    DrawFieldMenuIcon(window, sActionIcons[action], selected, 9, y + 2);
+    AddTextPrinterParameterized3(window, FONT_NORMAL, 27, y, selected ? focusColors : normalColors,
+                                 TEXT_SKIP_DRAW, label);
+}
+
+static bool32 PrintStartMenuActions(s8 *index, u32 count)
+{
+    while (*index < sNumStartMenuActions && count-- != 0)
+        DrawFieldMenuRow((*index)++);
+    return *index == sNumStartMenuActions;
+}
+
+static void MoveFieldMenuCursor(s32 delta)
+{
+    u8 old = sStartMenuCursorPos;
+    int next = old + delta;
+    if (next < 0)
+        next = sNumStartMenuActions - 1;
+    if (next == sNumStartMenuActions)
+        next = 0;
+    sStartMenuCursorPos = next;
+    DrawFieldMenuRow(old);
+    DrawFieldMenuRow(next);
+    u8 first = FieldMenuHeaderHeight() / 8;
+    CopyWindowRectToVram(GetStartMenuWindowId(), COPYWIN_GFX, 0, first + 2 * old, FIELD_MENU_WIDTH, 2);
+    CopyWindowRectToVram(GetStartMenuWindowId(), COPYWIN_GFX, 0, first + 2 * next, FIELD_MENU_WIDTH, 2);
 }
 
 static bool32 InitStartMenuStep(void)
@@ -526,7 +622,7 @@ static bool32 InitStartMenuStep(void)
         break;
     case 2:
         LoadMessageBoxAndBorderGfx();
-        DrawStdWindowFrame(AddStartMenuWindow(sNumStartMenuActions), FALSE);
+        OpenFieldMenuPanel();
         sInitStartMenuData[1] = 0;
         sInitStartMenuData[0]++;
         break;
@@ -542,8 +638,8 @@ static bool32 InitStartMenuStep(void)
             sInitStartMenuData[0]++;
         break;
     case 5:
-        sStartMenuCursorPos = InitMenuNormal(GetStartMenuWindowId(), FONT_NORMAL, 0, 9, 16, sNumStartMenuActions, sStartMenuCursorPos);
-        CopyWindowToVram(GetStartMenuWindowId(), COPYWIN_MAP);
+        PutWindowTilemap(GetStartMenuWindowId());
+        CopyWindowToVram(GetStartMenuWindowId(), COPYWIN_FULL);
         return TRUE;
     }
 
@@ -629,13 +725,13 @@ static bool8 HandleStartMenuInput(void)
     if (JOY_NEW(DPAD_UP))
     {
         PlaySE(SE_SELECT);
-        sStartMenuCursorPos = Menu_MoveCursor(-1);
+        MoveFieldMenuCursor(-1);
     }
 
     if (JOY_NEW(DPAD_DOWN))
     {
         PlaySE(SE_SELECT);
-        sStartMenuCursorPos = Menu_MoveCursor(1);
+        MoveFieldMenuCursor(1);
     }
 
     if (JOY_NEW(A_BUTTON))
@@ -816,8 +912,7 @@ static bool8 StartMenuSafariZoneRetireCallback(void)
 static void HideStartMenuDebug(void)
 {
     PlaySE(SE_SELECT);
-    ClearStdWindowAndFrame(GetStartMenuWindowId(), TRUE);
-    RemoveStartMenuWindow();
+    RemoveStartMenuWindow(TRUE);
 }
 
 static bool8 StartMenuLinkModePlayerNameCallback(void)
@@ -1036,8 +1131,7 @@ static bool8 SaveErrorTimer(void)
 
 static u8 SaveConfirmSaveCallback(void)
 {
-    ClearStdWindowAndFrame(GetStartMenuWindowId(), FALSE);
-    RemoveStartMenuWindow();
+    RemoveStartMenuWindow(FALSE);
     ShowSaveInfoWindow();
 
     if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE)
@@ -1227,8 +1321,7 @@ static void InitBattlePyramidRetire(void)
 
 static u8 BattlePyramidConfirmRetireCallback(void)
 {
-    ClearStdWindowAndFrame(GetStartMenuWindowId(), FALSE);
-    RemoveStartMenuWindow();
+    RemoveStartMenuWindow(FALSE);
     ShowSaveMessage(gText_BattlePyramidConfirmRetire, BattlePyramidRetireYesNoCallback);
 
     return SAVE_IN_PROGRESS;
@@ -1480,8 +1573,7 @@ void SaveForBattleTowerLink(void)
 
 static void HideStartMenuWindow(void)
 {
-    ClearStdWindowAndFrame(GetStartMenuWindowId(), TRUE);
-    RemoveStartMenuWindow();
+    RemoveStartMenuWindow(TRUE);
     ScriptUnfreezeObjectEvents();
     UnlockPlayerFieldControls();
 }

@@ -30,6 +30,7 @@
 #include "frontier_util.h"
 #include "gpu_regs.h"
 #include "graphics.h"
+#include "hoenn_menu.h"
 #include "international_string_util.h"
 #include "item.h"
 #include "item_menu.h"
@@ -185,6 +186,8 @@ struct PartyMenuInternal
     u32 spriteIdCancelPokeball:7;
     u32 messageId:14;
     u8 windowId[3];
+    u8 rosterHeader;
+    u8 rosterTypes;
     u8 actions[8];
     u8 numActions;
     // In vanilla Emerald, only the first 0xB0 hwords (0x160 bytes) are actually used.
@@ -549,6 +552,8 @@ static void InitPartyMenu(enum PartyMenuType menuType, enum PartyMenuLayout layo
             sPartyMenuInternal->data[i] = 0;
         for (i = 0; i < ARRAY_COUNT(sPartyMenuInternal->windowId); i++)
             sPartyMenuInternal->windowId[i] = WINDOW_NONE;
+        sPartyMenuInternal->rosterHeader = WINDOW_NONE;
+        sPartyMenuInternal->rosterTypes = WINDOW_NONE;
 
         if (!keepCursorPos)
         {
@@ -1327,10 +1332,50 @@ static void CreateCancelConfirmPokeballSprites(void)
     }
 }
 
+#define ROSTER_PALETTE 11
+#define ROSTER_FIRST_TYPE_COLOR 14  // Last two colors in this bank follow the selected Pokémon.
+
+static void DrawRosterTypes(u8 slot)
+{
+    u8 window = sPartyMenuInternal->rosterTypes;
+    if (window == WINDOW_NONE)
+        return;
+    FillWindowPixelBuffer(window, PIXEL_FILL(PANEL_CLEAR));
+    if (slot < PARTY_SIZE)
+    {
+        struct Pokemon *mon = GetPartyMonFromPartyMenuId(slot);
+        enum Species species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
+        if (species != SPECIES_NONE && species != SPECIES_EGG)
+        {
+            static const u8 caption[] = {PANEL_CLEAR, PANEL_MINT, PANEL_CLEAR};
+            static const u8 chipText[] = {PANEL_CLEAR, PANEL_INK, PANEL_CLEAR};
+            AddTextPrinterParameterized3(window, FONT_SMALL, 1, 1, caption, TEXT_SKIP_DRAW, COMPOUND_STRING("属性"));
+            enum Type first = GetSpeciesType(species, 0);
+            enum Type second = GetSpeciesType(species, 1);
+            for (u32 i = 0; i < (first == second ? 1 : 2); i++)
+            {
+                enum Type type = i == 0 ? first : second;
+                u32 x = 1 + i * 36;
+                u32 left = GetStringCenterAlignXOffset(FONT_SMALL, gTypesInfo[type].name, 30);
+                LoadPalette(&gTypesInfo[type].teraTypeRGBValue,
+                            BG_PLTT_ID(ROSTER_PALETTE) + ROSTER_FIRST_TYPE_COLOR + i, PLTT_SIZEOF(1));
+                FillWindowPixelRect(window, PANEL_PALE, x, 17, 33, 14);
+                FillWindowPixelRect(window, ROSTER_FIRST_TYPE_COLOR + i, x, 17, 3, 14);
+                AddTextPrinterParameterized3(window, FONT_SMALL, x + 3 + left, 16, chipText, TEXT_SKIP_DRAW, gTypesInfo[type].name);
+            }
+        }
+    }
+    PutWindowTilemap(window);
+    CopyWindowToVram(window, COPYWIN_GFX);
+    ScheduleBgCopyTilemapToVram(0);
+}
+
 void AnimatePartySlot(u8 slot, u8 animNum)
 {
     u8 spriteId;
 
+    if (animNum != 0)
+        DrawRosterTypes(slot);
     switch (slot)
     {
     default:
@@ -2380,6 +2425,23 @@ static void InitPartyMenuWindows(enum PartyMenuLayout layout)
         InitWindows(sSinglePartyMenuWindowTemplate);
         break;
     }
+    if (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && layout == PARTY_LAYOUT_SINGLE
+     && gPartyMenu.action == PARTY_ACTION_CHOOSE_MON)
+    {
+        // The background uses tiles 0..61. The standard frame starts at 0x4F.
+        static const struct WindowTemplate header = {
+            .bg = 0, .tilemapLeft = 1, .tilemapTop = 0, .width = 8, .height = 2,
+            .paletteNum = ROSTER_PALETTE, .baseBlock = 0x3E,
+        };
+        // Beyond the item and mail action windows, within the BG's 1024 tiles.
+        static const struct WindowTemplate types = {
+            .bg = 0, .tilemapLeft = 1, .tilemapTop = 11, .width = 9, .height = 4,
+            .paletteNum = ROSTER_PALETTE, .baseBlock = 0x3D3,
+        };
+        sPartyMenuInternal->rosterHeader = AddWindow(&header);
+        if (sPartyMenuInternal->rosterHeader != WINDOW_NONE)
+            sPartyMenuInternal->rosterTypes = AddWindow(&types);
+    }
     LoadPartyMenuWindows();
 }
 
@@ -2392,6 +2454,24 @@ static void LoadPartyMenuWindows(void)
     LoadUserWindowBorderGfx(0, 0x4F, BG_PLTT_ID(13));
     LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(14), PLTT_SIZE_4BPP);
     LoadPalette(gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
+    if (sPartyMenuInternal->rosterHeader != WINDOW_NONE)
+    {
+        static const u8 title[] = {PANEL_CLEAR, PANEL_WHITE, PANEL_CLEAR};
+        static const u8 total[] = {PANEL_CLEAR, PANEL_GOLD, PANEL_CLEAR};
+        u8 window = sPartyMenuInternal->rosterHeader;
+        u8 count[8];
+        u8 *end = ConvertIntToDecimalStringN(count, gPartiesCount[B_TRAINER_PLAYER], STR_CONV_MODE_LEFT_ALIGN, 1);
+        *end++ = CHAR_SLASH;
+        ConvertIntToDecimalStringN(end, PARTY_SIZE, STR_CONV_MODE_LEFT_ALIGN, 1);
+        LoadPalette(gHoennMenuPalette, BG_PLTT_ID(ROSTER_PALETTE), PLTT_SIZE_4BPP);
+        FillWindowPixelBuffer(window, PIXEL_FILL(PANEL_CLEAR));
+        FillWindowPixelRect(window, PANEL_MINT, 0, 4, 2, 9);
+        AddTextPrinterParameterized3(window, FONT_SMALL, 6, 2, title, TEXT_SKIP_DRAW, COMPOUND_STRING("随行队伍"));
+        AddTextPrinterParameterized3(window, FONT_SMALL, GetStringRightAlignXOffset(FONT_SMALL, count, WindowWidthPx(window)), 2, total, TEXT_SKIP_DRAW, count);
+        PutWindowTilemap(window);
+        CopyWindowToVram(window, COPYWIN_GFX);
+        ScheduleBgCopyTilemapToVram(0);
+    }
 }
 
 static void CreateCancelConfirmWindows(bool8 chooseHalf)
@@ -2822,9 +2902,23 @@ void DisplayPartyMenuStdMessage(u32 stringId)
             if (gPartiesCount[B_TRAINER_PLAYER] == 0)
                 stringId = PARTY_MSG_NO_POKEMON;
         }
-        DrawStdFrameWithCustomTileAndPalette(*windowPtr, FALSE, 0x4F, 13);
         StringExpandPlaceholders(gStringVar4, sActionStringTable[stringId]);
-        AddTextPrinterParameterized(*windowPtr, FONT_NORMAL, gStringVar4, 0, 1, 0, 0);
+        if (sPartyMenuInternal->rosterHeader != WINDOW_NONE)
+        {
+            static const u8 colors[] = {PANEL_CLEAR, PANEL_WHITE, PANEL_CLEAR};
+            SetWindowAttribute(*windowPtr, WINDOW_PALETTE_NUM, ROSTER_PALETTE);
+            FillWindowPixelBuffer(*windowPtr, PIXEL_FILL(PANEL_HEADER));
+            FillWindowPixelRect(*windowPtr, PANEL_MINT, 0, 2, 2, 12);
+            u8 font = GetFontIdToFit(gStringVar4, FONT_NORMAL, 0, WindowWidthPx(*windowPtr) - 5);
+            AddTextPrinterParameterized3(*windowPtr, font, 5, 1, colors, TEXT_SKIP_DRAW, gStringVar4);
+            PutWindowTilemap(*windowPtr);
+            CopyWindowToVram(*windowPtr, COPYWIN_GFX);
+        }
+        else
+        {
+            DrawStdFrameWithCustomTileAndPalette(*windowPtr, FALSE, 0x4F, 13);
+            AddTextPrinterParameterized(*windowPtr, FONT_NORMAL, gStringVar4, 0, 1, 0, 0);
+        }
         ScheduleBgCopyTilemapToVram(2);
     }
 }

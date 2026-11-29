@@ -358,6 +358,7 @@ static const union AffineAnimCmd *const sAffineAnims_PyramidBag[] =
 };
 
 static const struct CompressedSpriteSheet sSpriteSheet_PyramidBag = {gBattlePyramidBag_Gfx, 0x0800, TAG_PYRAMID_BAG};
+static const u32 sPyramidBagMenuTiles[] = INCGFX_U32("graphics/bag/menu_pyramid.png", ".4bpp.smol", "-num_tiles 53 -Wnum_tiles");
 
 static const struct SpriteTemplate sSpriteTemplate_PyramidBag =
 {
@@ -564,7 +565,7 @@ static bool8 LoadPyramidBagGfx(void)
     {
     case 0:
         ResetTempTileDataBuffers();
-        DecompressAndCopyTileDataToVram(2, gBagScreen_Gfx, 0, 0, 0);
+        DecompressAndCopyTileDataToVram(2, sPyramidBagMenuTiles, 0, 0, 0);
         gPyramidBagMenu->state++;
         break;
     case 1:
