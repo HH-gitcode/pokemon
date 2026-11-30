@@ -15658,6 +15658,28 @@ const struct ItemInfo gItemsInfo[] =
         .iconPic = gItemIcon_PokeshiDoll,
         .iconPalette = gItemIconPalette_PokeshiDoll,
     },
+    [ITEM_RIFT_BAND] =
+    {
+        .name = ITEM_NAME("维度稳定手环"),
+        .description = COMPOUND_STRING("记录裂隙的波动。\n核心槽尚未点亮。"),
+        .importance = 2,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .iconPic = gItemIcon_MegaRing,
+        .iconPalette = gItemIconPalette_MegaRing,
+    },
+    [ITEM_RIFT_PASS] =
+    {
+        .name = ITEM_NAME("外勤通行证"),
+        .description = COMPOUND_STRING("大吾签发的临时证。\n可参加外勤考核。"),
+        .importance = 2,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .iconPic = gItemIcon_Letter,
+        .iconPalette = gItemIconPalette_LavaCookieAndLetter,
+    },
 };
 
 #undef ITEM_NAME

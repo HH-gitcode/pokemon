@@ -475,12 +475,12 @@ static const union AffineAnimCmd *const sSpriteAffineAnimTable_PlayerShrink[] =
 };
 
 static const struct MenuAction sMenuActions_Gender[] = {
-    {gText_Boy, {NULL}},
-    {gText_Girl, {NULL}}
+    {COMPOUND_STRING("Saku"), {NULL}},
+    {COMPOUND_STRING("汐音"), {NULL}}
 };
 
 static const u8 *const sMalePresetNames[] = {
-    COMPOUND_STRING("逸雄"), //イツオ　逸男　逸雄
+    COMPOUND_STRING("Saku"), //イツオ　逸男　逸雄
     COMPOUND_STRING("阿玉"),//ギョク　玉
     COMPOUND_STRING("阿启"),//ケイ　敬　啓
     COMPOUND_STRING("秀作"),//シュウサク　修作　秀作
@@ -503,7 +503,7 @@ static const u8 *const sMalePresetNames[] = {
 };
 
 static const u8 *const sFemalePresetNames[] = {
-    COMPOUND_STRING("爱子"),//アイコ　愛子
+    COMPOUND_STRING("汐音"),//アイコ　愛子
     COMPOUND_STRING("绫奈"),//アヤナ　綾波　綾奈
     COMPOUND_STRING("小安"),//アン Ann(英)
     COMPOUND_STRING("艾米"),//エミィ Emmy　(英)
@@ -1636,7 +1636,7 @@ static void Task_NewGameBirchSpeech_StartNamingScreen(u8 taskId)
     {
         FreeAllWindowBuffers();
         FreeAndDestroyMonPicSprite(gTasks[taskId].tLotadSpriteId);
-        NewGameBirchSpeech_SetDefaultPlayerName(Random() % NUM_PRESET_NAMES);
+        NewGameBirchSpeech_SetDefaultPlayerName(0);
         DestroyTask(taskId);
         DoNamingScreen(NAMING_SCREEN_PLAYER, gSaveBlock2Ptr->playerName, gSaveBlock2Ptr->playerGender, 0, 0, CB2_NewGameBirchSpeech_ReturnFromNamingScreen);
     }

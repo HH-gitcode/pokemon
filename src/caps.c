@@ -9,18 +9,16 @@ u32 GetCurrentLevelCap(void)
 {
     static const u32 sLevelCapFlagMap[][2] =
     {
-        {FLAG_BADGE01_GET, 15},
-        {FLAG_BADGE02_GET, 19},
-        {FLAG_BADGE03_GET, 24},
-        {FLAG_BADGE04_GET, 29},
-        {FLAG_BADGE05_GET, 31},
-        {FLAG_BADGE06_GET, 33},
-        {FLAG_BADGE07_GET, 42},
-        {FLAG_BADGE08_GET, 46},
-        {FLAG_IS_CHAMPION, 58},
+        {FLAG_BADGE01_GET, 16},
+        {FLAG_BADGE02_GET, 22},
+        {FLAG_HUB_SLATEPORT_UNLOCKED, 28},
+        {FLAG_BADGE03_GET, 35},
     };
 
     u32 i;
+
+    if (!FlagGet(FLAG_RIFT_CAMPAIGN))
+        return MAX_LEVEL;
 
     if (B_LEVEL_CAP_TYPE == LEVEL_CAP_FLAG_LIST)
     {
@@ -51,7 +49,7 @@ u32 GetSoftLevelCapExpValue(u32 level, u32 expValue)
 
     if (level < currentLevelCap)
     {
-        if (B_LEVEL_CAP_EXP_UP)
+        if (B_LEVEL_CAP_EXP_UP && currentLevelCap < MAX_LEVEL)
         {
             levelDifference = currentLevelCap - level;
             if (levelDifference > ARRAY_COUNT(sExpScalingUp) - 1)

@@ -81,8 +81,8 @@
       "movement_range_y": 1,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_MuseumPatron1",
-      "flag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION"
+      "script": "Rift_MuseumPeople",
+      "flag": "0"
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_POKEFAN_F",
@@ -94,8 +94,8 @@
       "movement_range_y": 1,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_MuseumPatron2",
-      "flag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION"
+      "script": "Rift_MuseumPeople",
+      "flag": "0"
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_NINJA_BOY",
@@ -107,8 +107,8 @@
       "movement_range_y": 1,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_MuseumPatron3",
-      "flag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION"
+      "script": "Rift_MuseumPeople",
+      "flag": "0"
     }
   ],
   "warp_events": [
@@ -128,7 +128,7 @@
       "y": 4,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_WaterQualitySample1"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -136,7 +136,7 @@
       "y": 7,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_WaterQualitySample2"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -144,7 +144,7 @@
       "y": 3,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_SubmersibleReplica"
+      "script": "Rift_MuseumSky"
     },
     {
       "type": "sign",
@@ -152,7 +152,7 @@
       "y": 4,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_SubmersibleReplica"
+      "script": "Rift_MuseumSky"
     },
     {
       "type": "sign",
@@ -160,7 +160,7 @@
       "y": 3,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_SubmarineReplica"
+      "script": "Rift_MuseumSky"
     },
     {
       "type": "sign",
@@ -168,7 +168,7 @@
       "y": 3,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_SubmarineReplica"
+      "script": "Rift_MuseumSky"
     },
     {
       "type": "sign",
@@ -176,7 +176,7 @@
       "y": 4,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_SubmarineReplica"
+      "script": "Rift_MuseumSky"
     },
     {
       "type": "sign",
@@ -184,7 +184,7 @@
       "y": 6,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_SSTidalReplica"
+      "script": "Rift_MuseumSky"
     },
     {
       "type": "sign",
@@ -192,7 +192,7 @@
       "y": 6,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_SSTidalReplica"
+      "script": "Rift_MuseumSky"
     },
     {
       "type": "sign",
@@ -200,7 +200,7 @@
       "y": 7,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_SSAnneReplica"
+      "script": "Rift_MuseumSky"
     },
     {
       "type": "sign",
@@ -208,7 +208,7 @@
       "y": 7,
       "elevation": 3,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_SSAnneReplica"
+      "script": "Rift_MuseumSky"
     },
     {
       "type": "sign",
@@ -216,7 +216,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_SurfaceSeawaterDisplay"
+      "script": "Rift_MuseumOcean"
     },
     {
       "type": "sign",
@@ -224,7 +224,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_SurfaceSeawaterDisplay"
+      "script": "Rift_MuseumOcean"
     },
     {
       "type": "sign",
@@ -232,7 +232,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_DeepSeawaterDisplay"
+      "script": "Rift_MuseumOcean"
     },
     {
       "type": "sign",
@@ -240,7 +240,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_DeepSeawaterDisplay"
+      "script": "Rift_MuseumOcean"
     },
     {
       "type": "sign",
@@ -248,7 +248,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_HoennModel"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -256,7 +256,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_HoennModel"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -264,7 +264,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_PressureExperiment"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -272,7 +272,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_PressureExperiment"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -280,7 +280,7 @@
       "y": 7,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_SSTidalReplica"
+      "script": "Rift_MuseumSky"
     },
     {
       "type": "sign",
@@ -288,7 +288,7 @@
       "y": 7,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_2F_EventScript_SSTidalReplica"
+      "script": "Rift_MuseumSky"
     }
   ]
 }

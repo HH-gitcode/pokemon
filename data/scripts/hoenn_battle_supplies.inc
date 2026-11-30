@@ -1,7 +1,7 @@
 @ Badge rewards can be recovered from the lab PC if the bag or boxes were full.
 HoennBattleSupplies::
 	lockall
-	call_if_set FLAG_BADGE02_GET, Badge2Reward
+	call_if_set FLAG_RIFT_MEGA_CORE, Badge2Reward
 	call_if_set FLAG_BADGE06_GET, Badge6Reward
 	msgbox HoennSupplyText, MSGBOX_DEFAULT
 	multichoice 0, 0, MULTI_HOENN_BATTLE_SUPPLIES, FALSE
@@ -39,7 +39,7 @@ Badge2HaveKey:
 	return
 
 HoennSupplyMega:
-	goto_if_unset FLAG_BADGE02_GET, HoennSupplyLocked
+	goto_if_unset FLAG_RIFT_MEGA_CORE, HoennSupplyLocked
 	pokemart HoennStockMega
 	goto HoennSupplyExit
 	.align 2

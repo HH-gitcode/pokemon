@@ -633,3 +633,13 @@ const u16 gObjectEventPic_PidgeyOld[] = INCGFX_U16("graphics/object_events/pics/
 const u16 gObjectEventPic_ClefairyOld[] = INCGFX_U16("graphics/object_events/pics/pokemon_old/clefairy.png", ".4bpp", "-mwidth 2 -mheight 2");
 
 #endif // IS_FRLG
+
+const u16 gObjectEventPal_RiftCrystal[] = INCGFX_U16("graphics/object_events/palettes/rift_crystal.pal", ".gbapal");
+const u16 gObjectEventPal_RiftLinyue[] = INCGFX_U16("graphics/object_events/palettes/rift_linyue.pal", ".gbapal");
+const u16 gObjectEventPal_RiftAgentM[] = INCGFX_U16("graphics/object_events/palettes/rift_agent_m.pal", ".gbapal");
+const u16 gObjectEventPal_RiftAgentF[] = INCGFX_U16("graphics/object_events/palettes/rift_agent_f.pal", ".gbapal");
+const u16 gObjectEventPal_RiftFeisha[] = INCGFX_U16("graphics/object_events/palettes/rift_feisha.pal", ".gbapal");
+const u16 gObjectEventPal_RiftShuoyao[] = INCGFX_U16("graphics/object_events/palettes/rift_shuoyao.pal", ".gbapal");
+const u32 gObjectEventPic_RiftCrystal[] = INCGFX_U32("graphics/object_events/pics/misc/rift_crystal.png", ".4bpp", "-mwidth 4 -mheight 4");
+const u32 gObjectEventPic_RiftTerminal[] = INCGFX_U32("graphics/object_events/pics/misc/rift_terminal.png", ".4bpp", "-mwidth 4 -mheight 4");
+const u32 gObjectEventPic_RiftLinyue[] = INCGFX_U32("graphics/object_events/pics/people/cooltrainer_m.png", ".4bpp", "-mwidth 2 -mheight 4");

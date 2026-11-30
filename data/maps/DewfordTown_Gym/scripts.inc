@@ -133,6 +133,7 @@ DewfordTown_Gym_EventScript_StopCountingTrainers::
 	return
 
 DewfordTown_Gym_EventScript_Brawly::
+	goto_if_lt VAR_MAIN_STORY_STATE, 7, Rift_BrawlyGate
 	trainerbattle_single TRAINER_BRAWLY_1, DewfordTown_Gym_Text_BrawlyIntro, DewfordTown_Gym_Text_BrawlyDefeat, DewfordTown_Gym_EventScript_BrawlyDefeated, NO_MUSIC
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, DewfordTown_Gym_EventScript_BrawlyRematch
@@ -149,7 +150,8 @@ DewfordTown_Gym_EventScript_BrawlyDefeated::
 	msgbox DewfordTown_Gym_Text_KnuckleBadgeInfoTakeThis, MSGBOX_DEFAULT
 	setflag FLAG_DEFEATED_DEWFORD_GYM
 	setflag FLAG_BADGE02_GET
-	call Badge2Reward
+	setvar VAR_MAIN_STORY_STATE, 8
+	giveitem ITEM_EXP_CANDY_M, 6
 	addvar VAR_PETALBURG_GYM_STATE, 1
 	call_if_eq VAR_PETALBURG_GYM_STATE, 6, Common_EventScript_ReadyPetalburgGymForBattle
 	setvar VAR_0x8008, 2
@@ -344,7 +346,7 @@ DewfordTown_Gym_Text_CristianPostBattle:
     .string "你赢了！\n去争取徽章吧！$"
 
 DewfordTown_Gym_Text_BrawlyIntro:
-    .string "我是藤树！\n武斗镇宝可梦道馆的馆主！\p我在这附近的险浪中翻腾……\n在漆黑的洞窟中修行！\p想挑战我那就把你的实力……\n全部展现出来吧！$"
+	.string "藤树：小船碰上大浪，该硬顶还是卸力？\n用你的队伍回答我。$"
 
 DewfordTown_Gym_Text_BrawlyDefeat:
     .string "喔喔！\n你一定会成为浪潮！\p我知道了！\p收下这枚道馆徽章吧！$"
@@ -353,7 +355,7 @@ DewfordTown_Gym_Text_ReceivedKnuckleBadge:
     .string "{PLAYER}从藤树那里\n得到了拳击徽章。$"
 
 DewfordTown_Gym_Text_KnuckleBadgeInfoTakeThis:
-    .string "拳击徽章能让等级30以内的宝可梦，\n即使是交换得来的也乖乖听话！\p另外，你能在对战外使用\n秘传招式闪光了。\p喜欢的话，\n这个也给你吧。$"
+	.string "获得拳击徽章，二级权限生效。\n上限升到28。码头的船能去凯那了。$"
 
 DewfordTown_Gym_Text_ExplainBulkUp:
     .string "那个招式学习器08中是\n健美！\p是能同时提升攻击和\n防御能力的招式！\p…… …… ……$"

@@ -42,3 +42,89 @@ EVs: 252 Atk / 252 SpA / 6 SpD
 - Protect
 - Solar Beam
 - Dragon Claw
+
+=== PARTNER_SHIONE_WOODS ===
+Name: 汐音
+Class: Pkmn Trainer 1
+Pic: May
+Gender: Female
+Music: Female
+AI: Basic Trainer
+
+Pawmi
+Level: 11
+- Thunder Shock
+- Quick Attack
+
+Fletchling
+Level: 11
+- Peck
+- Quick Attack
+
+
+=== PARTNER_SHIONE_HUB ===
+Name: 汐音
+Class: Pkmn Trainer 1
+Pic: May
+Gender: Female
+Music: Female
+AI: Basic Trainer
+
+Pawmo
+Level: 25
+- Spark
+- Arm Thrust
+
+Fletchinder
+Level: 25
+- Flame Charge
+- Acrobatics
+
+Kirlia
+Level: 25
+- Psybeam
+- Disarming Voice
+
+
+=== PARTNER_SAKU_WOODS ===
+Name: Saku
+Class: Pkmn Trainer 1
+Pic: Brendan
+Gender: Male
+Music: Male
+AI: Basic Trainer
+
+Pawmi
+Level: 11
+- Thunder Shock
+- Quick Attack
+
+Fletchling
+Level: 11
+- Peck
+- Quick Attack
+
+
+=== PARTNER_SAKU_HUB ===
+Name: Saku
+Class: Pkmn Trainer 1
+Pic: Brendan
+Gender: Male
+Music: Male
+AI: Basic Trainer
+
+Pawmo
+Level: 25
+- Spark
+- Arm Thrust
+
+Fletchinder
+Level: 25
+- Flame Charge
+- Acrobatics
+
+Kirlia
+Level: 25
+- Psybeam
+- Disarming Voice
+

@@ -583,8 +583,30 @@ const union AnimCmd *const sBackAnims_OldManPokedude[] = {
         .animation = anim,                                                                   \
     }}
 
+const u16 gTrainerPalette_RiftLinyue[] = INCGFX_U16("graphics/trainers/palettes/rift_linyue.pal", ".gbapal");
+const u16 gTrainerPalette_RiftAgentM[] = INCGFX_U16("graphics/trainers/palettes/rift_agent_m.pal", ".gbapal");
+const u16 gTrainerPalette_RiftAgentF[] = INCGFX_U16("graphics/trainers/palettes/rift_agent_f.pal", ".gbapal");
+const u16 gTrainerPalette_RiftFeisha[] = INCGFX_U16("graphics/trainers/palettes/rift_feisha.pal", ".gbapal");
+
 const struct TrainerPicInfo gTrainerPicInfo[TRAINER_PIC_COUNT] =
 {
+    [TRAINER_PIC_RIFT_LINYUE] =
+    {
+        .frontPic = TRAINER_FRONT_PIC(gTrainerFrontPic_CooltrainerMFrlg, gTrainerPalette_RiftLinyue),
+    },
+    [TRAINER_PIC_RIFT_AGENT_M] =
+    {
+        .frontPic = TRAINER_FRONT_PIC(gTrainerFrontPic_AquaGruntM, gTrainerPalette_RiftAgentM),
+    },
+    [TRAINER_PIC_RIFT_AGENT_F] =
+    {
+        .frontPic = TRAINER_FRONT_PIC(gTrainerFrontPic_AquaGruntF, gTrainerPalette_RiftAgentF),
+    },
+    [TRAINER_PIC_RIFT_FEISHA] =
+    {
+        .frontPic = TRAINER_FRONT_PIC(gTrainerFrontPic_AquaAdminF, gTrainerPalette_RiftFeisha),
+    },
+
     [TRAINER_PIC_NONE] =
     {
         .frontPic = TRAINER_FRONT_PIC(gTrainerFrontPic_None, gTrainerPalette_None),

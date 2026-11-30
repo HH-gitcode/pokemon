@@ -54,23 +54,23 @@
 #define FLAG_RECEIVED_MEGA_LUCARIO      0x20
 #define FLAG_RECEIVED_Z_EEVEE           0x21
 #define FLAG_RECEIVED_GMAX_CORVIKNIGHT  0x22
-#define FLAG_UNUSED_0x023    0x23 // Unused Flag
-#define FLAG_UNUSED_0x024    0x24 // Unused Flag
-#define FLAG_UNUSED_0x025    0x25 // Unused Flag
-#define FLAG_UNUSED_0x026    0x26 // Unused Flag
-#define FLAG_UNUSED_0x027    0x27 // Unused Flag
-#define FLAG_UNUSED_0x028    0x28 // Unused Flag
-#define FLAG_UNUSED_0x029    0x29 // Unused Flag
-#define FLAG_UNUSED_0x02A    0x2A // Unused Flag
-#define FLAG_UNUSED_0x02B    0x2B // Unused Flag
-#define FLAG_UNUSED_0x02C    0x2C // Unused Flag
-#define FLAG_UNUSED_0x02D    0x2D // Unused Flag
-#define FLAG_UNUSED_0x02E    0x2E // Unused Flag
-#define FLAG_UNUSED_0x02F    0x2F // Unused Flag
-#define FLAG_UNUSED_0x030    0x30 // Unused Flag
-#define FLAG_UNUSED_0x031    0x31 // Unused Flag
-#define FLAG_UNUSED_0x032    0x32 // Unused Flag
-#define FLAG_UNUSED_0x033    0x33 // Unused Flag
+#define FLAG_HIDE_R101_ANOMALY_SCENE       0x23
+#define FLAG_HIDE_WOODS_RIFT_EVENT          0x24
+#define FLAG_HIDE_TUNNEL_LINYUE_EVENT       0x25
+#define FLAG_HIDE_GRANITE_ANCHOR_SCOUT      0x26
+#define FLAG_HIDE_SLATEPORT_RAID_NPCS       0x27
+#define FLAG_HUB_SLATEPORT_UNLOCKED         0x28
+#define FLAG_RIFT_OBSERVATION_COMPLETE      0x29
+#define FLAG_RIFT_RAID_WAVE_ONE             0x2A
+#define FLAG_RIFT_RAID_WAVE_TWO             0x2B
+#define FLAG_RIFT_TUNNEL_MINER_DEFEATED     0x2C
+#define FLAG_RIFT_MEGA_CORE                 0x2D
+#define FLAG_RIFT_CAMPAIGN                  0x2E
+#define FLAG_RIFT_FIELD_KIT                 0x2F
+#define FLAG_HIDE_RIFT_HUB_STAFF            0x30
+#define FLAG_UNUSED_0x031                   0x31 // Unused Flag
+#define FLAG_UNUSED_0x032                   0x32 // Unused Flag
+#define FLAG_UNUSED_0x033                   0x33 // Unused Flag
 #define FLAG_UNUSED_0x034    0x34 // Unused Flag
 #define FLAG_UNUSED_0x035    0x35 // Unused Flag
 #define FLAG_UNUSED_0x036    0x36 // Unused Flag

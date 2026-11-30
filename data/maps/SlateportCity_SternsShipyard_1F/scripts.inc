@@ -1,4 +1,6 @@
 SlateportCity_SternsShipyard_1F_MapScripts::
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, SlateportCity_SternsShipyard_1F_RiftOnFrame
+	map_script MAP_SCRIPT_ON_TRANSITION, SlateportCity_SternsShipyard_1F_RiftOnTransition
 	.byte 0
 
 SlateportCity_SternsShipyard_1F_EventScript_Dock::
@@ -89,3 +91,11 @@ SlateportCity_SternsShipyard_1F_Text_SeaIsLikeLivingThing:
 SlateportCity_SternsShipyard_1F_Text_GetSeasickEasily:
     .string "我很容易晕船，\n所以我只能到这儿来帮忙。$"
 
+
+SlateportCity_SternsShipyard_1F_RiftOnTransition:
+	call Common_EventScript_SetupRivalGfxId
+	end
+
+SlateportCity_SternsShipyard_1F_RiftOnFrame:
+	map_script_2 VAR_MAIN_STORY_STATE, 8, Rift_Raid
+	.2byte 0

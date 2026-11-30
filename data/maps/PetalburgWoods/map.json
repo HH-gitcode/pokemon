@@ -43,31 +43,31 @@
     },
     {
       "local_id": "LOCALID_PETALBURG_WOODS_GRUNT",
-      "graphics_id": "OBJ_EVENT_GFX_AQUA_MEMBER_M",
+      "graphics_id": "OBJ_EVENT_GFX_STEVEN",
       "x": 26,
-      "y": 17,
+      "y": 19,
       "elevation": 3,
-      "movement_type": "MOVEMENT_TYPE_FACE_RIGHT",
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
       "movement_range_x": 0,
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "0x0",
-      "flag": "FLAG_HIDE_PETALBURG_WOODS_AQUA_GRUNT"
+      "script": "Rift_Woods",
+      "flag": "FLAG_HIDE_WOODS_RIFT_EVENT"
     },
     {
       "local_id": "LOCALID_PETALBURG_WOODS_DEVON_EMPLOYEE",
-      "graphics_id": "OBJ_EVENT_GFX_MAN_2",
+      "graphics_id": "OBJ_EVENT_GFX_VAR_0",
       "x": 26,
-      "y": 20,
+      "y": 21,
       "elevation": 3,
-      "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
       "movement_range_x": 0,
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "0x0",
-      "flag": "FLAG_HIDE_PETALBURG_WOODS_DEVON_EMPLOYEE"
+      "script": "Rift_Woods",
+      "flag": "FLAG_HIDE_WOODS_RIFT_EVENT"
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_ITEM_BALL",
@@ -185,6 +185,62 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "PetalburgWoods_EventScript_Girl",
       "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_RIFT_ROCKRUFF",
+      "graphics_id": "OBJ_EVENT_GFX_SPECIES(ROCKRUFF)",
+      "x": 27,
+      "y": 20,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "Rift_Woods",
+      "flag": "FLAG_HIDE_WOODS_RIFT_EVENT"
+    },
+    {
+      "local_id": "LOCALID_RIFT_CRYSTAL_1",
+      "graphics_id": "OBJ_EVENT_GFX_RIFT_CRYSTAL",
+      "x": 25,
+      "y": 19,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "Rift_ForestCrystal",
+      "flag": "FLAG_HIDE_WOODS_RIFT_EVENT"
+    },
+    {
+      "local_id": "LOCALID_RIFT_CRYSTAL_2",
+      "graphics_id": "OBJ_EVENT_GFX_RIFT_CRYSTAL",
+      "x": 28,
+      "y": 19,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "Rift_ForestCrystal",
+      "flag": "FLAG_HIDE_WOODS_RIFT_EVENT"
+    },
+    {
+      "local_id": "LOCALID_RIFT_CRYSTAL_3",
+      "graphics_id": "OBJ_EVENT_GFX_RIFT_CRYSTAL",
+      "x": 28,
+      "y": 21,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "Rift_ForestCrystal",
+      "flag": "FLAG_HIDE_WOODS_RIFT_EVENT"
     }
   ],
   "warp_events": [
@@ -236,19 +292,19 @@
       "type": "trigger",
       "x": 26,
       "y": 23,
-      "elevation": 3,
-      "var": "VAR_PETALBURG_WOODS_STATE",
-      "var_value": "0",
-      "script": "PetalburgWoods_EventScript_DevonResearcherLeft"
+      "elevation": 0,
+      "var": "VAR_MAIN_STORY_STATE",
+      "var_value": "3",
+      "script": "Rift_Woods"
     },
     {
       "type": "trigger",
       "x": 27,
       "y": 23,
-      "elevation": 3,
-      "var": "VAR_PETALBURG_WOODS_STATE",
-      "var_value": "0",
-      "script": "PetalburgWoods_EventScript_DevonResearcherRight"
+      "elevation": 0,
+      "var": "VAR_MAIN_STORY_STATE",
+      "var_value": "3",
+      "script": "Rift_Woods"
     }
   ],
   "bg_events": [

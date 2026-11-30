@@ -25,7 +25,7 @@
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_EntranceAttendant",
+      "script": "Rift_MuseumPeople",
       "flag": "0"
     },
     {
@@ -103,7 +103,7 @@
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_EntranceAttendant",
+      "script": "Rift_MuseumPeople",
       "flag": "0"
     },
     {
@@ -129,8 +129,8 @@
       "movement_range_y": 1,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumPatron1",
-      "flag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION"
+      "script": "Rift_MuseumPeople",
+      "flag": "0"
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_MANIAC",
@@ -142,8 +142,8 @@
       "movement_range_y": 1,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumPatron2",
-      "flag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION"
+      "script": "Rift_MuseumPeople",
+      "flag": "0"
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_POKEFAN_M",
@@ -155,8 +155,8 @@
       "movement_range_y": 1,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumPatron3",
-      "flag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION"
+      "script": "Rift_MuseumPeople",
+      "flag": "0"
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_LITTLE_GIRL",
@@ -168,8 +168,8 @@
       "movement_range_y": 1,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumPatron4",
-      "flag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION"
+      "script": "Rift_MuseumPeople",
+      "flag": "0"
     },
     {
       "local_id": "LOCALID_OCEANIC_MUSEUM_FAMILIAR_GRUNT",
@@ -222,26 +222,7 @@
       "dest_warp_id": "0"
     }
   ],
-  "coord_events": [
-    {
-      "type": "trigger",
-      "x": 9,
-      "y": 7,
-      "elevation": 3,
-      "var": "VAR_SLATEPORT_MUSEUM_1F_STATE",
-      "var_value": "0",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_PayEntranceFeeLeft"
-    },
-    {
-      "type": "trigger",
-      "x": 10,
-      "y": 7,
-      "elevation": 3,
-      "var": "VAR_SLATEPORT_MUSEUM_1F_STATE",
-      "var_value": "0",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_PayEntranceFeeRight"
-    }
-  ],
+  "coord_events": [],
   "bg_events": [
     {
       "type": "sign",
@@ -249,7 +230,7 @@
       "y": 7,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_WhirlpoolExperiment"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -257,7 +238,7 @@
       "y": 4,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_WaterfallExperiment"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -265,7 +246,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_OceanSoilDisplay"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -273,7 +254,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_BeachSandDisplay"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -281,7 +262,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_OceanSoilDisplay"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -289,7 +270,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_BeachSandDisplay"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -297,7 +278,7 @@
       "y": 4,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_OceanicMinifact1"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -305,7 +286,7 @@
       "y": 4,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_OceanicMinifact2"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -313,7 +294,7 @@
       "y": 7,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_OceanicMinifact3"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -321,7 +302,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_FossilDisplay"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -329,7 +310,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_FossilDisplay"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -337,7 +318,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_DepthMeasuringMachine"
+      "script": "Rift_Museum"
     },
     {
       "type": "sign",
@@ -345,7 +326,7 @@
       "y": 1,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "SlateportCity_OceanicMuseum_1F_EventScript_DepthMeasuringMachine"
+      "script": "Rift_Museum"
     }
   ]
 }

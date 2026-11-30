@@ -18,16 +18,44 @@
     {
       "local_id": "LOCALID_GRANITE_CAVE_STEVEN",
       "graphics_id": "OBJ_EVENT_GFX_STEVEN",
-      "x": 7,
-      "y": 8,
+      "x": 6,
+      "y": 6,
       "elevation": 3,
-      "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
       "movement_range_x": 0,
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "GraniteCave_StevensRoom_EventScript_Steven",
-      "flag": "FLAG_HIDE_GRANITE_CAVE_STEVEN"
+      "script": "Rift_CaveSilent",
+      "flag": "FLAG_HIDE_GRANITE_ANCHOR_SCOUT"
+    },
+    {
+      "local_id": "LOCALID_RIFT_SCOUT",
+      "graphics_id": "OBJ_EVENT_GFX_RIFT_AGENT_M",
+      "x": 7,
+      "y": 8,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "Rift_Cave",
+      "flag": "FLAG_HIDE_GRANITE_ANCHOR_SCOUT"
+    },
+    {
+      "local_id": "LOCALID_RIFT_BEACON",
+      "graphics_id": "OBJ_EVENT_GFX_POKEDEX",
+      "x": 8,
+      "y": 8,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "Rift_Cave",
+      "flag": "FLAG_HIDE_GRANITE_ANCHOR_SCOUT"
     }
   ],
   "warp_events": [
@@ -39,6 +67,34 @@
       "dest_warp_id": "3"
     }
   ],
-  "coord_events": [],
+  "coord_events": [
+    {
+      "type": "trigger",
+      "x": 6,
+      "y": 7,
+      "elevation": 0,
+      "var": "VAR_MAIN_STORY_STATE",
+      "var_value": "6",
+      "script": "Rift_Cave"
+    },
+    {
+      "type": "trigger",
+      "x": 7,
+      "y": 7,
+      "elevation": 0,
+      "var": "VAR_MAIN_STORY_STATE",
+      "var_value": "6",
+      "script": "Rift_Cave"
+    },
+    {
+      "type": "trigger",
+      "x": 8,
+      "y": 7,
+      "elevation": 0,
+      "var": "VAR_MAIN_STORY_STATE",
+      "var_value": "6",
+      "script": "Rift_Cave"
+    }
+  ],
   "bg_events": []
 }

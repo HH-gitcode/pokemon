@@ -2494,3 +2494,15 @@ static const struct SpriteFrameImage sPicTable_MomFrlg[] = {
 };
 
 #endif // IS_FRLG
+
+static const struct SpriteFrameImage sPicTable_RiftCrystal[] = {
+    overworld_frame(gObjectEventPic_RiftCrystal, 4, 4, 0),
+};
+
+static const struct SpriteFrameImage sPicTable_RiftLinyue[] = {
+    overworld_ascending_frames(gObjectEventPic_RiftLinyue, 2, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_RiftTerminal[] = {
+    overworld_frame(gObjectEventPic_RiftTerminal, 4, 4, 0),
+};

@@ -84,17 +84,31 @@
     },
     {
       "local_id": "LOCALID_RUSTURF_TUNNEL_GRUNT",
-      "graphics_id": "OBJ_EVENT_GFX_AQUA_MEMBER_M",
+      "graphics_id": "OBJ_EVENT_GFX_HIKER",
       "x": 14,
       "y": 5,
       "elevation": 3,
-      "movement_type": "MOVEMENT_TYPE_FACE_LEFT",
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
       "movement_range_x": 0,
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "RusturfTunnel_EventScript_Grunt",
-      "flag": "FLAG_HIDE_RUSTURF_TUNNEL_AQUA_GRUNT"
+      "script": "Rift_Tunnel",
+      "flag": "FLAG_HIDE_TUNNEL_LINYUE_EVENT"
+    },
+    {
+      "local_id": "LOCALID_RIFT_TUNNEL_MEDIC",
+      "graphics_id": "OBJ_EVENT_GFX_NURSE",
+      "x": 5,
+      "y": 8,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "Rift_TunnelMedic",
+      "flag": "0"
     },
     {
       "local_id": "LOCALID_RUSTURF_TUNNEL_PEEKO",
@@ -149,6 +163,20 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "RusturfTunnel_EventScript_Wanda",
       "flag": "FLAG_HIDE_RUSTURF_TUNNEL_WANDA"
+    },
+    {
+      "local_id": "LOCALID_RIFT_LINYUE",
+      "graphics_id": "OBJ_EVENT_GFX_RIFT_LINYUE",
+      "x": 14,
+      "y": 4,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "Rift_Tunnel",
+      "flag": "FLAG_HIDE_TUNNEL_LINYUE_EVENT"
     }
   ],
   "warp_events": [
@@ -186,24 +214,6 @@
     },
     {
       "type": "trigger",
-      "x": 9,
-      "y": 4,
-      "elevation": 3,
-      "var": "VAR_RUSTURF_TUNNEL_STATE",
-      "var_value": "2",
-      "script": "RusturfTunnel_EventScript_AquaGruntBackUp"
-    },
-    {
-      "type": "trigger",
-      "x": 9,
-      "y": 5,
-      "elevation": 3,
-      "var": "VAR_RUSTURF_TUNNEL_STATE",
-      "var_value": "2",
-      "script": "RusturfTunnel_EventScript_AquaGruntBackUp"
-    },
-    {
-      "type": "trigger",
       "x": 25,
       "y": 4,
       "elevation": 3,
@@ -219,6 +229,24 @@
       "var": "TRIGGER_RUN_IMMEDIATELY",
       "var_value": "0",
       "script": "RusturfTunnel_EventScript_TunnelBlockagePos3"
+    },
+    {
+      "type": "trigger",
+      "x": 12,
+      "y": 4,
+      "elevation": 0,
+      "var": "VAR_MAIN_STORY_STATE",
+      "var_value": "4",
+      "script": "Rift_Tunnel"
+    },
+    {
+      "type": "trigger",
+      "x": 12,
+      "y": 5,
+      "elevation": 0,
+      "var": "VAR_MAIN_STORY_STATE",
+      "var_value": "4",
+      "script": "Rift_Tunnel"
     }
   ],
   "bg_events": []

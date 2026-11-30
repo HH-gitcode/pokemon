@@ -401,7 +401,22 @@ extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_UnusedMauvi
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_UnusedMauvilleOldMan2;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_ApricornTree;
 
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_RiftCrystal;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_RiftTerminal;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_RiftLinyue;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_RiftAgentM;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_RiftAgentF;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_RiftFeisha;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_RiftShuoyao;
+
 const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM_OBJ_EVENT_GFX] = {
+    [OBJ_EVENT_GFX_RIFT_CRYSTAL] = &gObjectEventGraphicsInfo_RiftCrystal,
+    [OBJ_EVENT_GFX_RIFT_LINYUE] = &gObjectEventGraphicsInfo_RiftLinyue,
+    [OBJ_EVENT_GFX_RIFT_AGENT_M] = &gObjectEventGraphicsInfo_RiftAgentM,
+    [OBJ_EVENT_GFX_RIFT_AGENT_F] = &gObjectEventGraphicsInfo_RiftAgentF,
+    [OBJ_EVENT_GFX_RIFT_FEISHA] = &gObjectEventGraphicsInfo_RiftFeisha,
+    [OBJ_EVENT_GFX_RIFT_SHUOYAO] = &gObjectEventGraphicsInfo_RiftShuoyao,
+
     [OBJ_EVENT_GFX_BRENDAN_NORMAL] =           &gObjectEventGraphicsInfo_BrendanNormal,
     [OBJ_EVENT_GFX_BRENDAN_MACH_BIKE] =        &gObjectEventGraphicsInfo_BrendanMachBike,
     [OBJ_EVENT_GFX_BRENDAN_SURFING] =          &gObjectEventGraphicsInfo_BrendanSurfing,
@@ -790,6 +805,8 @@ const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM
     [OBJ_EVENT_GFX_DEOXYS_A]                 = &gObjectEventGraphicsInfo_DeoxysA,
     [OBJ_EVENT_GFX_DEOXYS_N]                 = &gObjectEventGraphicsInfo_DeoxysN,
     [OBJ_EVENT_GFX_SS_ANNE]                  = &gObjectEventGraphicsInfo_SSAnne,
+#else
+    [OBJ_EVENT_GFX_POKEDEX] = &gObjectEventGraphicsInfo_RiftTerminal,
 #endif // IS_FRLG
 };
 

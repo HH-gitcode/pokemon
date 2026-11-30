@@ -1,4 +1,5 @@
 PetalburgWoods_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, PetalburgWoods_RiftOnTransition
 	.byte 0
 
 PetalburgWoods_EventScript_DevonResearcherLeft::
@@ -402,3 +403,7 @@ PetalburgWoods_Text_TrainerTipsExperience:
 PetalburgWoods_Text_TrainerTipsPP:
     .string "有用的公告牌！\p除了被打击点数HP(体力)，\n宝可梦还拥有用来在战斗中发动招式的\l招式点数(PP)。\p如果宝可梦的PP值耗尽，必须把它\n带到宝可梦中心去。$"
 
+
+PetalburgWoods_RiftOnTransition:
+	call Common_EventScript_SetupRivalGfxId
+	end

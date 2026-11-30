@@ -1042,6 +1042,14 @@ static void CB2_StartFirstBattle(void)
 
 static void CB2_EndFirstBattle(void)
 {
+    if (!IS_FRLG && IsPlayerDefeated(gBattleOutcome))
+    {
+        HealPlayerParty();
+        PlayBattleBGM();
+        SetMainCallback2(CB2_StartFirstBattle);
+        BattleTransition_Start(B_TRANSITION_BLUR);
+        return;
+    }
     Overworld_ClearSavedMusic();
     DowngradeBadPoison();
     SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
@@ -2220,6 +2228,23 @@ void CreateNPCTrainerPartyFromTrainer(struct Pokemon *party, const struct Traine
 
 static void CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum)
 {
+    switch (trainerNum)
+    {
+    case TRAINER_MAY_ROUTE_103_TREECKO:
+    case TRAINER_MAY_ROUTE_103_TORCHIC:
+    case TRAINER_MAY_ROUTE_103_MUDKIP:
+    case TRAINER_BRENDAN_ROUTE_103_TREECKO:
+    case TRAINER_BRENDAN_ROUTE_103_TORCHIC:
+    case TRAINER_BRENDAN_ROUTE_103_MUDKIP:
+    {
+        struct Trainer trainer = *GetTrainerStructFromId(trainerNum);
+        struct TrainerMon lessonParty[2] = {trainer.party[0], trainer.party[1]};
+        lessonParty[0].species = GetStarterPokemon((VarGet(VAR_STARTER_MON) + 1) % 3);
+        trainer.party = lessonParty;
+        CreateNPCTrainerPartyFromTrainer(party, &trainer);
+        return;
+    }
+    }
     if (!GetTrainerStructFromId(trainerNum)->overrideTrainer)
     {
         CreateNPCTrainerPartyFromTrainer(party, GetTrainerStructFromId(trainerNum));
