@@ -1,3 +1,13 @@
+# 丰缘裂隙 · 第一幕
+
+这是一款基于《宝可梦 绿宝石》的简体中文 GBA 改版。第一幕从未白镇的 101 号道路开始，到凯那枢纽保卫战结束。开局可选 Saku 或汐音，另一位会在橙华森林和凯那枢纽与你组队双打。图鉴收录 497 种宝可梦，初始伙伴可从第一至第九世代的 27 只御三家中任选一只。
+
+[下载第一幕试玩包](releases/hoenn-rift-act1.zip?raw=true) · [中文试玩指南与图鉴获取表](全国图鉴获取表.md) · [两位主角的逐帧图](releases/protagonists.png) · [跑步修改前后实机对照](releases/running-comparison.gif)
+
+解压试玩包，用 mGBA 打开 `丰缘裂隙-第一幕.gba` 即可开始。要直接体验凯那三连战，把 GBA 复制到包内的「凯那战前」文件夹，打开这份 GBA 并选择「继续游戏」。「第一幕通关」存档可以直接进入修复后的枢纽。
+
+本项目使用 RHH（Rom Hacking Hideout）的扩展引擎及其简体中文分支。[RHH 引擎](https://github.com/rh-hideout/pokeemerald-expansion) · [简体中文底版](https://github.com/rh-hideout-chinese/pokeemerald-expansion) · [构建说明](INSTALL_ZH.md)
+
 # About `pokeemerald-expansion`
 
 ![Gif that shows debugging functionality that is unique to pokeemerald-expansion such as rerolling Trainer ID, Cheat Start, PC from Debug Menu, Debug PC Fill, Pokémon Sprite Visualizer, Debug Warp to Map, and Battle Debug Menu](https://github.com/user-attachments/assets/cf9dfbee-4c6b-4bca-8e0a-07f116ef891c) ![Gif that shows overworld functionality that is unique to pokeemerald-expansion such as indoor running, BW2 style map popups, overworld followers, DNA Splicers, Gen 1 style fishing, OW Item descriptions, Quick Run from Battle, Use Last Ball, Wild Double Battles, and Catch from EXP](https://github.com/user-attachments/assets/383af243-0904-4d41-bced-721492fbc48e) ![Gif that shows off a number of modern Pokémon battle mechanics happening in the pokeemerald-expansion engine: 2 vs 1 battles, modern Pokémon, items, moves, abilities, fully customizable opponents and partners, Trainer Slides, and generational gimmicks](https://github.com/user-attachments/assets/50c576bc-415e-4d66-a38f-ad712f3316be)
