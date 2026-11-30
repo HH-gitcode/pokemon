@@ -1,5 +1,25 @@
 ## Credits ✨
 
+### 《丰缘裂隙》使用的底版
+
+《丰缘裂隙》使用 pret 的绿宝石反编译工程、RHH（Rom Hacking Hideout）的扩展引擎，以及 rh-hideout-chinese 团队维护的简体中文分支。[pret/pokeemerald](https://github.com/pret/pokeemerald) · [RHH 扩展引擎](https://github.com/rh-hideout/pokeemerald-expansion) · [简体中文底版](https://github.com/rh-hideout-chinese/pokeemerald-expansion)
+
+**简体中文底版制作名单**
+
+| 工作 | 参与者 |
+|---|---|
+| 字库与文本提取 | 卧看微尘、泡泡 |
+| 文本整理、英文翻译、校对及润色 | Chaotix、sayseong、会飞的鱼、海のLUGIA |
+| 图片文字汉化及调整 | 兔砸博士、SKT、猫猫、Chaotix |
+| 日文翻译及日版功能还原 | SKT |
+| 程序支持 | 明雅、墟芜、卧看微尘 |
+| 测试反馈 | 摆烂 |
+| 标题标志绘制 | 大神丶橡皮 |
+
+简体中文底版也参考了 2011 年漫游与 TGB 的联合汉化。该版参与者包括飞眼、enler、胡里胡涂、ルナ、零度雨、灰米、绿叶枫、yeyezai、lazybone、雪山肥壶、信天翁、爱姿病、troy1229、夜露死苦、阿宝、lioyy、凛、酷酷的安仔、空白君、AISU、吾鱼（小黑屋）。[底版原始署名](https://github.com/rh-hideout-chinese/pokeemerald-expansion/blob/69ca329e5c37a108a152aed1675394cd288a84d3/.github/README.md)
+
+### RHH 扩展引擎贡献者
+
 Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/en/reference/emoji-key/)):
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->

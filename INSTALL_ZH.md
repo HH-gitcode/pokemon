@@ -3,7 +3,7 @@
 各支持操作系统的安装说明可在 `docs/install/` 下相应目录中找到。
 各系统对应的链接见下方标题。
 本文档仅包含对各支持系统的简要介绍。
-如遇问题，请在 Discord 寻求帮助（参见 [README_ZH.md](README_ZH.md)）。
+如果编译引擎时遇到问题，可以向 RHH 开发社区提问。[RHH Discord](https://discord.gg/6CzjAG6GZk)
 
 完成适用于您操作系统的安装说明后，请继续阅读[构建 pokeemerald-expansion](#构建-pokeemerald-expansion)。
 
